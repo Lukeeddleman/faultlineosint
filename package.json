@@ -12,6 +12,7 @@
     "@fontsource/barlow-condensed": "^5.3.1",
     "fast-xml-parser": "5.12.1",
     "maplibre-gl": "5.24.1",
-    "world-atlas": "2.0.2"
+    "world-atlas": "2.0.2",
+    "world-countries": "5.1.0"
   }
 }

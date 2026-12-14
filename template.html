@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Fault Line — Global monitor · Demo</title>
+    <title>Fault Line — Global monitor</title>
     <style>
       STYLE
     </style>
@@ -40,7 +40,7 @@
         <button id="monitor" class="active">Monitor</button
         ><button id="saved">Saved</button><button id="about">About</button>
       </nav>
-      <div class="demo">Demo data</div>
+      <button class="demo" id="freshness" title="Source status">Updating</button>
       <time id="clock"></time>
     </header>
     <main>
@@ -103,7 +103,7 @@
           placeholder="Search places or reports"
           hidden
         />
-        <div id="feed"></div>
+        <div id="scope"></div><div id="feed"></div>
       </aside>
     </main>
     <dialog>

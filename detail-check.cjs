@@ -30,6 +30,7 @@ const { chromium } = require("playwright");
       if (errors++ < 5) console.log(m.text().slice(0, 180));
     });
     p.on("pageerror", (e) => console.log("error", e.message));
+    await require("./fixture.cjs")(p);
     await p.goto(
       require("node:url").pathToFileURL(process.cwd() + "/public/index.html")
         .href,
@@ -74,7 +75,7 @@ const { chromium } = require("playwright");
     await p.selectOption("#region", "Europe");
     await p.locator(".pin:not([hidden])").first().click();
     await p.click("#locate");
-    await p.waitForFunction(() => detailed.getZoom() >= 6.99);
+    await p.waitForFunction(() => detailed.getZoom() >= 3.99);
     await p.click("#monitor");
     await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForTimeout(900);

@@ -609,3 +609,8 @@ article button,
  #filters{max-width:calc(100% - 90px)}
  #filters select{min-width:0;padding:0 3px}
 }
+#scope {color:#acb6c0;font-size:12px;padding:10px 20px;border-bottom:1px solid #303640}
+#freshness.current {color:#89dfbf;border-color:#29574a;background:#172d28}
+article a {color:#a4cdfd}
+.publisher {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:420px){.stamp{font-size:11px}.meta{gap:5px}}

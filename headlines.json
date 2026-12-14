@@ -1,0 +1,373 @@
+{
+  "checked": 1797230943151,
+  "reports": [
+    {
+      "slug": "36e69321e2225d4643734a3a642bb44814adef53d3b90fb8dea0993523279680",
+      "title": "Iran claims drone attack on Kuwaiti airbase",
+      "source": "Al Jazeera",
+      "publishedAt": 1797226532000,
+      "topic": "Conflict",
+      "url": "https://www.aljazeera.com/news/2026/12/14/iran-claims-drone-attack-on-kuwaiti-airbase?traffic_source=rss"
+    },
+    {
+      "slug": "0ce8543c40645d11c71d2138a121e68ccf5a7b260b61671b491a2f6f45d8b3d6",
+      "title": "Death tolls rises after earthquake hits northwest China",
+      "source": "Al Jazeera",
+      "publishedAt": 1797225453000,
+      "topic": "Disasters",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/14/death-tolls-rises-after-earthquake-hits-northwest-china?traffic_source=rss",
+      "country": "China",
+      "region": "Asia",
+      "lat": 35,
+      "lon": 105
+    },
+    {
+      "slug": "4b54898742eccd89292f628e7bf0adbd0b469afcb3336bfbfa341e383c6e7e83",
+      "title": "UK-made munition apparently used in deadly Saudi airstrike on Yemen",
+      "source": "Guardian World",
+      "publishedAt": 1797224425000,
+      "topic": "Conflict",
+      "url": "https://www.theguardian.com/world/2026/dec/14/uk-made-munition-apparently-used-in-deadly-saudi-airstrike-on-yemen"
+    },
+    {
+      "slug": "6b954fedf1e3b116ffde98d0ef95c51cb2816f7cf92d539cf641ae8ff860f1e9",
+      "title": "China earthquake kills at least 61 as rescuers race to find survivors in sub-zero temperatures",
+      "source": "Guardian World",
+      "publishedAt": 1797224171000,
+      "topic": "Disasters",
+      "url": "https://www.theguardian.com/world/2026/dec/14/china-earthquake-kills-gansu-rescuers-race-to-find-survivors-in-sub-zero-temperatures",
+      "country": "China",
+      "region": "Asia",
+      "lat": 35,
+      "lon": 105
+    },
+    {
+      "slug": "ea85ad9be19635bd9d8c8f56d3865f328d0501afd5dcdee2ba2ac8c446961b81",
+      "title": "Woolworths suffers $180m hit after cyber-attack as Australia Post stolen customer data offered for sale online",
+      "source": "Guardian World",
+      "publishedAt": 1797222599000,
+      "topic": "Cyber",
+      "url": "https://www.theguardian.com/business/2026/dec/14/woolworths-suffers-180m-hit-after-cyber-attack-as-supermarket-warns-of-further-losses",
+      "country": "Australia",
+      "region": "Oceania",
+      "lat": -27,
+      "lon": 133
+    },
+    {
+      "slug": "825bf0e02fe5d98246eaf66bd0827e613cf6abf3fc7953d57b51d2ed6ba2a82c",
+      "title": "Australia’s Albanese calls for human oversight as AI cyberattacks escalate",
+      "source": "Al Jazeera",
+      "publishedAt": 1797219668000,
+      "topic": "Cyber",
+      "url": "https://www.aljazeera.com/news/2026/12/14/australias-albanese-calls-for-human-oversight-as-ai-cyberattacks-escalate?traffic_source=rss",
+      "country": "Australia",
+      "region": "Oceania",
+      "lat": -27,
+      "lon": 133
+    },
+    {
+      "slug": "bc48d3c8c07235ab4688e21db83ebdc3e8ff7c8584baa424a31b2bd5d4b1b4c1",
+      "title": "Scores dead as powerful earthquake strikes north-western China",
+      "source": "France 24",
+      "publishedAt": 1797217713000,
+      "topic": "Disasters",
+      "url": "https://www.france24.com/en/asia-pacific/20261214-39-dead-powerful-earthquake-north-western-china",
+      "country": "China",
+      "region": "Asia",
+      "lat": 35,
+      "lon": 105
+    },
+    {
+      "slug": "1eef54e025ac49cd0215256fa552545f5cba6ac828279fb2894c0caa037e2087",
+      "title": "Earthquake in northwest China kills at least 61",
+      "source": "Al Jazeera",
+      "publishedAt": 1797217335000,
+      "topic": "Disasters",
+      "url": "https://www.aljazeera.com/news/2026/12/14/earthquake-in-northwest-china-kills-at-least-39?traffic_source=rss",
+      "country": "China",
+      "region": "Asia",
+      "lat": 35,
+      "lon": 105
+    },
+    {
+      "slug": "a848bdd7b5b81fcf991dec2ca398e8bb6f148d2370a339316270de451aabb1ac",
+      "title": "Forty Indian coal miners feared trapped after mine explosion",
+      "source": "Al Jazeera",
+      "publishedAt": 1797214528000,
+      "topic": "Disasters",
+      "url": "https://www.aljazeera.com/news/2026/12/14/forty-indian-coal-miners-feared-trapped-after-mine-explosion?traffic_source=rss",
+      "country": "India",
+      "region": "Asia",
+      "lat": 20,
+      "lon": 77
+    },
+    {
+      "slug": "1d83f2be7dbe1dfb1d265950ea28edfd6af718865874b1cec68fa9e720c01f1a",
+      "title": "One person killed in shooting at Indiana mall, with suspect still at large",
+      "source": "Guardian World",
+      "publishedAt": 1797211834000,
+      "topic": "Violence",
+      "url": "https://www.theguardian.com/us-news/2026/dec/13/bloomington-indiana-shooting-report-mall-police",
+      "country": "United States",
+      "region": "Americas",
+      "lat": 38,
+      "lon": -97
+    },
+    {
+      "slug": "ef9ffdd1a3ea4be451307a9e24d7d77663bc645cfa451491377d3e9d2ba4a537",
+      "title": "AI giants urged to deliver cyber-attacks ‘solution’ as world leaders arrive for G20",
+      "source": "Guardian US",
+      "publishedAt": 1797209381000,
+      "topic": "Cyber",
+      "url": "https://www.theguardian.com/us-news/2026/dec/13/ai-leaders-g20-meeting-miami-cyberattacks"
+    },
+    {
+      "slug": "bfdefa97f6ce080b397bbcc7d2be23183daa181af78b05c08e26175c209ff231",
+      "title": "Iran war live: IRGC claims Kuwait attack; Trump says US may go on offensive",
+      "source": "Al Jazeera",
+      "publishedAt": 1797206400000,
+      "topic": "Conflict",
+      "url": "https://www.aljazeera.com/news/liveblog/2026/12/14/iran-war-live-araghchi-urges-talks-houthis-fire-four-missiles-at-marib?traffic_source=rss"
+    },
+    {
+      "slug": "5fe4014ef66a59b38193e9ac279c1a56e93ee81a06c149f1a16544a755d2e165",
+      "title": "Indonesia military helicopter crash kills six soldiers, injures another",
+      "source": "Al Jazeera",
+      "publishedAt": 1797199235000,
+      "topic": "Disasters",
+      "url": "https://www.aljazeera.com/news/2026/12/13/indonesia-military-helicopter-crash-kills-six-soldiers-injures-another?traffic_source=rss",
+      "country": "Indonesia",
+      "region": "Asia",
+      "lat": -5,
+      "lon": 120
+    },
+    {
+      "slug": "91636945b551ff2b3f4b865d79c4015fc1ad67870f6c1ad941c0aa776bb884d2",
+      "title": "About 40 Indian miners trapped after explosion in coal mine",
+      "source": "France 24",
+      "publishedAt": 1797196038000,
+      "topic": "Disasters",
+      "url": "https://www.france24.com/en/asia-pacific/20261213-about-40-indian-miners-trapped-after-explosion-in-coal-mine",
+      "country": "India",
+      "region": "Asia",
+      "lat": 20,
+      "lon": 77
+    },
+    {
+      "slug": "f7e0c6c002ad97d7baefc10fa7d8b3f6d2060d75d6186d316e19a34fd34fc627",
+      "title": "Serbia explosion death toll rises to 14 as thousands still displaced",
+      "source": "BBC World",
+      "publishedAt": 1797195581000,
+      "topic": "Violence",
+      "url": "https://www.bbc.co.uk/news/articles/cm4gn5dd5w29o",
+      "country": "Serbia",
+      "region": "Europe",
+      "lat": 44,
+      "lon": 21
+    },
+    {
+      "slug": "f54855ddb53dff333c6c336c2d5ef99eeccc29e8531b487111811d81dda01798",
+      "title": "Family of chef killed in NYC subway attack calls for unity as rallies honour him across US",
+      "source": "BBC US & Canada",
+      "publishedAt": 1797189738000,
+      "topic": "Violence",
+      "url": "https://www.bbc.co.uk/news/articles/c9n70n1j32m6o",
+      "country": "United States",
+      "region": "Americas",
+      "lat": 38,
+      "lon": -97
+    },
+    {
+      "slug": "10f6498cbef06fb4896b7d8fd654862db202aae0254cd01c2b8f85d83346183b",
+      "title": "Woman killed by off-duty US border patrol officer was a paraeducator and mother",
+      "source": "Guardian World",
+      "publishedAt": 1797189475000,
+      "topic": "Violence",
+      "url": "https://www.theguardian.com/us-news/2026/dec/13/woman-killed-off-duty-border-patrol-officer-san-francisco",
+      "country": "United States",
+      "region": "Americas",
+      "lat": 38,
+      "lon": -97
+    },
+    {
+      "slug": "ca39f70fd22f555da2a2b3164b7688ba2516330d5cedafadab380b6a143694c1",
+      "title": "Benjamin Netanyahu endorses violent, racist Israeli anti-government protest",
+      "source": "Guardian World",
+      "publishedAt": 1797177294000,
+      "topic": "Civil unrest",
+      "url": "https://www.theguardian.com/world/2026/dec/13/violence-chants-of-death-to-arabs-israeli-anti-government-protest",
+      "country": "Israel",
+      "region": "Asia",
+      "lat": 31.47,
+      "lon": 35.13
+    },
+    {
+      "slug": "fecdcd26942590b2802f5e2443572176f621d33a1ebe670fb993dc7f512bd8c1",
+      "title": "Demonstrators rally across the US to honor Chinese American chef killed in subway attack – video",
+      "source": "Guardian US",
+      "publishedAt": 1797173649000,
+      "topic": "Civil unrest",
+      "url": "https://www.theguardian.com/us-news/video/2026/dec/13/demonstrators-rally-across-the-us-to-honor-chinese-american-chef-killed-in-subway-attack-video",
+      "country": "United States",
+      "region": "Americas",
+      "lat": 38,
+      "lon": -97
+    },
+    {
+      "slug": "57d44736536105fa5c0bf2754d2db573144bf0aa0f84c36d4c188fdf852874fe",
+      "title": "Public inquiry orders new analysis of graphic images of Afghans killed in SAS raids",
+      "source": "Guardian World",
+      "publishedAt": 1797166044000,
+      "topic": "Violence",
+      "url": "https://www.theguardian.com/world/2026/dec/13/public-inquiry-orders-analysis-images-of-afghans-killed-in-sas-raids"
+    },
+    {
+      "slug": "de16b3d75518077a51495c9937035b052398bbad17f46a3514515042907e7e8f",
+      "title": "Protest against Israel's new government leads to arrests",
+      "source": "NPR",
+      "publishedAt": 1797162747000,
+      "topic": "Civil unrest",
+      "url": "https://www.npr.org/2026/12/13/nx-s1-6077374/protest-against-israels-new-government",
+      "country": "Israel",
+      "region": "Asia",
+      "lat": 31.47,
+      "lon": 35.13
+    },
+    {
+      "slug": "29d9f846b1b2865b98511768a90aedc81ceb8614db4eb17c60325cee61af89a9",
+      "title": "New law bans Japanese princess from becoming empress, prompting protests",
+      "source": "NPR",
+      "publishedAt": 1797152845000,
+      "topic": "Civil unrest",
+      "url": "https://www.npr.org/2026/12/13/nx-s1-6077346/japanese-princess-banned-from-becoming-empress"
+    },
+    {
+      "slug": "69e168621df9b11b8fb1f7cf595951690b1f2ecf862332d9ac12cbfb02b60f4f",
+      "title": "China-Linked Hackers Use Nepal-Tibet Flood Lures in Sliver Phishing Campaign Targeting Over 200",
+      "source": "The Hacker News",
+      "publishedAt": 1797142483000,
+      "topic": "Cyber",
+      "url": "https://thehackernews.com/2026/12/china-linked-hackers-use-nepal-tibet.html"
+    },
+    {
+      "slug": "5f64d785dec8f778f9057606db4cb2f4ab4c7a32fa53a6dfdc94d3663f6538ef",
+      "title": "What we know about the deadly shooting at an Islamic centre in Milwaukee",
+      "source": "BBC US & Canada",
+      "publishedAt": 1797105943000,
+      "topic": "Violence",
+      "url": "https://www.bbc.co.uk/news/articles/cjy5xd7173v7o",
+      "country": "United States",
+      "region": "Americas",
+      "lat": 38,
+      "lon": -97
+    },
+    {
+      "slug": "2aacc0ee1dba9b1c65893cd0757e29cd6aa6ec8d381e2780eaa68cc2fca21f28",
+      "title": "Serbia explosion survivors describe waking to screams and blasts rocking homes",
+      "source": "BBC World",
+      "publishedAt": 1797104203000,
+      "topic": "Violence",
+      "url": "https://www.bbc.co.uk/news/articles/crjeqjz25z27o",
+      "country": "Serbia",
+      "region": "Europe",
+      "lat": 44,
+      "lon": 21
+    },
+    {
+      "slug": "a2f5dd471adbd44c7ab3449df35968f8b1d5c71b9b70bd75a3183e33d3c9c33c",
+      "title": "Belgium's prime minister resigns after failed budget negotiations",
+      "source": "BBC World",
+      "publishedAt": 1797102184000,
+      "topic": "Politics",
+      "url": "https://www.bbc.co.uk/news/articles/c9772g3v4ng6o",
+      "country": "Belgium",
+      "region": "Europe",
+      "lat": 50.83333333,
+      "lon": 4
+    },
+    {
+      "slug": "1db77c3fa3da46a5080cdd4ba3ddf82c92652f3a3cf3d71cd10dee1b10d8a667",
+      "title": "Senate passes funding bill to avert US government shutdown",
+      "source": "BBC US & Canada",
+      "publishedAt": 1797100531000,
+      "topic": "Politics",
+      "url": "https://www.bbc.co.uk/news/articles/cwj0538ngd21o",
+      "country": "United States",
+      "region": "Americas",
+      "lat": 38,
+      "lon": -97
+    },
+    {
+      "slug": "5c6824066ad9658c236c64c31692faa391bca1622b80ba022ba611448311fada",
+      "title": "EVE Online data breach exposes players' real-world identities",
+      "source": "BleepingComputer",
+      "publishedAt": 1797097856000,
+      "topic": "Cyber",
+      "url": "https://www.bleepingcomputer.com/news/security/eve-online-data-breach-exposes-players-real-world-identities/"
+    },
+    {
+      "slug": "e0290eed5f19314d957e1c7e6e7cf570df73484b824256251343d6b54ebb3d05",
+      "title": "Gaza baby saved by C-section after Israeli airstrike kills mother",
+      "source": "Guardian World",
+      "publishedAt": 1797093324000,
+      "topic": "Conflict",
+      "url": "https://www.theguardian.com/world/2026/dec/12/gaza-baby-saved-by-c-section-after-israeli-airstrike-kills-mother"
+    },
+    {
+      "slug": "ae974a2158d68d1270d254452e49d3a3c996eb818bb5aa063ad8fd1406503ed9",
+      "title": "AI-powered cyberattacks can be disrupted by Tetris, Breakout",
+      "source": "BleepingComputer",
+      "publishedAt": 1797088614000,
+      "topic": "Cyber",
+      "url": "https://www.bleepingcomputer.com/news/security/ai-powered-cyberattacks-can-be-disrupted-by-tetris-breakout/"
+    },
+    {
+      "slug": "bba42cd43b33ea3ca7f4bda497d843c2758286b5f0b1a4872503369154436241",
+      "title": "One person killed in 'targeted attack on Muslim community' at Milwaukee mosque",
+      "source": "BBC US & Canada",
+      "publishedAt": 1797085298000,
+      "topic": "Violence",
+      "url": "https://www.bbc.co.uk/news/articles/cq4gnd3v81dro",
+      "country": "United States",
+      "region": "Americas",
+      "lat": 38,
+      "lon": -97
+    },
+    {
+      "slug": "15777dabaecf73c1b0c898bac9704b7a44567670d298f6f46e1bd905803ccaa1",
+      "title": "Mobile Apps Are on the Front Line of Financial Cybercrime",
+      "source": "BleepingComputer",
+      "publishedAt": 1797084619000,
+      "topic": "Cyber",
+      "url": "https://www.bleepingcomputer.com/news/security/mobile-apps-are-on-the-front-line-of-financial-cybercrime/"
+    },
+    {
+      "slug": "c9a78785354eaca0536117a8886ea9e18a38dd49892e963e81f9ae9e94d62d0b",
+      "title": "Gaza doctors save baby delivered from mother killed in Israeli air strike",
+      "source": "BBC World",
+      "publishedAt": 1797079479000,
+      "topic": "Conflict",
+      "url": "https://www.bbc.co.uk/news/articles/c6y4jkvm2lkvo"
+    },
+    {
+      "slug": "fb38fcd8510a602e7fa658d1514b830b05a46e78d36bb6b033efc19c0479051f",
+      "title": "Bringing war-torn Gaza’s historic Firas Market back to life",
+      "source": "UN News",
+      "publishedAt": 1797076800000,
+      "topic": "Conflict",
+      "url": "https://news.un.org/feed/view/en/story/2026/12/1168987",
+      "country": "Palestine",
+      "region": "Asia",
+      "lat": 31.9,
+      "lon": 35.2
+    },
+    {
+      "slug": "483f937385b5f7fd4d1c8c2382854e6b281c6bb4cf4a6f2953fb41835bfa3db7",
+      "title": "NemesIIS Hackers Use ARTEX AI to Hunt for ASP.NET Keys That Could Preserve Post-Patch Access",
+      "source": "The Hacker News",
+      "publishedAt": 1797070206000,
+      "topic": "Cyber",
+      "url": "https://thehackernews.com/2026/12/nemesiis-hackers-use-artex-ai-to-hunt.html"
+    }
+  ]
+}

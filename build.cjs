@@ -26,7 +26,7 @@ const page = read("template.html")
     read("node_modules/world-atlas/countries-50m.json"),
   )
   .replace("REPORT_DATA", () =>
-    JSON.stringify(JSON.parse(read("reports.json"))),
+    JSON.stringify(JSON.parse(read("headlines.json"))).replaceAll("<","\\u003c"),
   )
   .replace(
     "MAP_LIBRARY",

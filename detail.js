@@ -38,6 +38,7 @@ function positionReports() {
       button.title = "Zoom to " + members.map((r) => r.city).join(", ");
       button.setAttribute("aria-label", button.title);
       button.onclick = () => {
+        if(members.every(r=>r.country===members[0].country)) return showCountry(members);
         const bounds = new maplibregl.LngLatBounds();
         for (const r of members) bounds.extend([r.lon, r.lat]);
         detailed.fitBounds(bounds, {
@@ -214,6 +215,5 @@ function startDetail() {
     fallback();
   }
 }
-render();
-route();
+startNews();
 startDetail();

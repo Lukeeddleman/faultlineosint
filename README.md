@@ -1,6 +1,8 @@
-# Fault Line · Monitor preview
+# Fault Line · Global monitor
 
-The public map is an interactive static prototype. All fifteen reports, timestamps and source descriptions are fictional. The separate local review engine below never writes to the public map. The header clock uses the device's UTC time. Bookmarks are stored per browser.
+The public site displays attributed RSS headlines. /api/reports fetches the same eleven feeds and uses the same keyword rules as the private monitor. It never reads SQLite or private review actions. The two views can differ with feed timing, edits, expired entries and local dismissals. Feed selection is automatic and does not establish accuracy. No posts are sent to X.
+
+The site checks every five minutes while visible. Vercel caches responses for five minutes with a five-minute stale revalidation window. Feed TTLs are also respected within a warm instance. headlines.json is a dated public-only startup snapshot. Browsers retain up to 3,000 headlines for 45 days. There is no shared historical archive. Country references are heuristic and use World Countries (ODbL), not incident coordinates.
 
 ## Run locally
 
@@ -14,17 +16,17 @@ Use Node 24 and run `npm ci` once. Run `npm run monitor` and open http://127.0.0
 
 The monitor reads eleven English-language RSS feeds from nine publishers, including BleepingComputer, The Hacker News and SecurityWeek. It checks every five minutes or the feed TTL, whichever is longer, with conditional requests and backoff after failures. It ingests the most recent 48 hours of available headlines, stores link metadata for 30 days in local SQLite under .faultline, and shows up to 3,000 links in the most recent 48 hours. Detected times include the first import and do not measure event time. Publisher dates may change on revisions. Save and dismiss decisions live in browser storage.
 
-The Candidates view uses headline keywords. Choose multiple topics to include matches for any selected category. Clear selection restores all topics. Each headline gets a single primary category. All articles includes missed matches. Groups are suggestions based on overlapping words in the same topic within 24 hours. These are not independent verification or a reliable count of events. No AI calls, third-party posting, or public APIs are enabled. Keep the review server bound to loopback. Only the static public directory belongs on Vercel.
+The Candidates view uses headline keywords. Choose multiple topics to include matches for any selected category. Clear selection restores all topics. Each headline gets a single primary category. All articles includes missed matches. Groups are suggestions based on overlapping words in the same topic within 24 hours. These are not independent verification or a reliable count of events. No AI calls, third-party posting, or public APIs are enabled. Keep the review server bound to loopback. Never expose the local review database or its offline snapshot.
 
 ## Vercel
 
-Import the repository at its root as a static project (Other). vercel.json sets the build command and public output directory. Use a protected preview while reviewing the fictional content. The noindex directive does not restrict access.
+Import the repository at its root as a static project (Other). vercel.json sets the build command and public output directory. Deploy the api directory as Vercel Functions alongside public. Check the production site with SITE set to its origin and node live-check.cjs. A file-only preview uses cached headlines.
 
 ## Editing
 
 - template.html and style.css define layout and theme.
 - monitor.js draws Natural Earth geography from world-atlas and controls navigation.
-- reports.json contains trusted build-time fixtures in the order stable slug, age in minutes at page load, city, country, longitude, latitude, region, topic, status, headline, summary, and simulated sources separated by pipes. Never insert untrusted feed data into these templates. Before accepting outside content, implement schema validation, text-safe rendering, persistent report IDs and source URL checks.
+- reports.json supplies the browser tests only. Never use it in production.
 - build.cjs bundles the preview. No API keys are required.
 - detail.js uses MapLibre GL JS and OpenFreeMap’s public Dark style. Browsers request geographic data directly from tiles.openfreemap.org. Keep provider attribution visible. The map falls back to the bundled canvas when initialization fails. Demo pins use approximate city centers and do not indicate street addresses.
 

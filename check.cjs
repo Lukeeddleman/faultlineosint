@@ -15,7 +15,8 @@ const assert = require("node:assert/strict");
       await p.route("https://tiles.openfreemap.org/**", (route) =>
         route.abort(),
       );
-      await p.goto(
+      await require("./fixture.cjs")(p);
+    await p.goto(
         require("node:url").pathToFileURL(__dirname + "/public/index.html")
           .href,
       );

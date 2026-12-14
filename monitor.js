@@ -1,49 +1,12 @@
 const $ = (s) => document.querySelector(s);
 const atlas = WORLD_DATA;
-const demoStart = Date.now();
+const baseline=REPORT_DATA;
 const stamp = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC", day: "numeric", month: "short",
   hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
-const reports = REPORT_DATA.map(
-  (
-    [
-      slug,
-      ageMinutes,
-      city,
-      country,
-      lon,
-      lat,
-      region,
-      topic,
-      status,
-      title,
-      summary,
-      sources,
-    ],
-    id,
-  ) => ({
-    id,
-    slug,
-    publishedAt: demoStart - ageMinutes * 60000,
-    city,
-    country,
-    lon,
-    lat,
-    region,
-    topic,
-    status,
-    title,
-    summary,
-    sources: sources.split("|"),
-  }),
-);
+let reports=[];
 const topics=topicPicker(render);
-const statusColors = {
-  Verified: "#6ad2ad",
-  Developing: "#f0bc76",
-  Unconfirmed: "#bac2cd",
-};
 const region = $("#region"),
   period = $("#period"),
 
@@ -57,7 +20,7 @@ let bookmarks = new Set(),
   hot = 0;
 try {
   bookmarks = new Set(
-    JSON.parse(localStorage.getItem("faultline-demo") || "[]"),
+    JSON.parse(localStorage.getItem("faultline-saved-v1") || "[]"),
   );
 } catch {}
 function tick() {
@@ -289,7 +252,7 @@ canvas.onlostpointercapture = () => (canvas.onpointermove = null);
 new ResizeObserver(draw).observe(canvas);
 document.fonts.ready.then(draw);
 for (const key of ["region"]) {
-  for (const v of [...new Set(reports.map((r) => r[key]))].sort())
+  for (const v of [...new Set(["Africa","Americas","Asia","Europe","Oceania"])].sort())
     $("#" + key).add(new Option(v, v));
   $("#" + key).onchange = () => {
     resetMap();
@@ -312,7 +275,7 @@ function toggle(r) {
   if (bookmarks.has(r.slug)) bookmarks.delete(r.slug);
   else bookmarks.add(r.slug);
   try {
-    localStorage.setItem("faultline-demo", JSON.stringify([...bookmarks]));
+    localStorage.setItem("faultline-saved-v1", JSON.stringify([...bookmarks]));
   } catch {}
   render(true);
 }
@@ -335,7 +298,7 @@ function render(keep = false) {
       (!onlySaved || bookmarks.has(r.slug)) &&
       (!region.value || r.region === region.value) &&
       topics.matches(r.topic) &&
-      [r.title, r.city, r.country, r.topic, r.status, r.summary]
+      [r.title, r.city, r.country, r.topic, r.source]
         .join(" ")
         .toLowerCase()
         .includes(query.value.trim().toLowerCase()),
@@ -359,7 +322,7 @@ function render(keep = false) {
       el.onmouseenter = el.onfocusin = () => mark(r.id);
     }
     pin.setAttribute("aria-label", r.city + " — " + r.title);
-    pin.innerHTML = "<span>" + r.city + "</span>";
+    pin.append(document.createElement("span"));pin.firstChild.textContent = r.city;
     pin.onclick = () => {
       if (detailed) {
         detailed.easeTo({
@@ -370,35 +333,20 @@ function render(keep = false) {
       }
       openReport(r);
     };
-    row.innerHTML =
-      '<button class="open"><span class="meta"><i></i>' +
-      r.country +
-      '<span class="stamp">' +
-      stamp.format(r.publishedAt) +
-      " UTC</span></span><strong>" +
-      r.title +
-      '</strong><span class="sub"><span class="status" style="--color:' +
-      statusColors[r.status] +
-      '">' +
-      r.status +
-      "</span>· " +
-      r.topic +
-      " · " +
-      r.sources.length +
-      " source" +
-      (r.sources.length > 1 ? "s" : "") +
-      '</span></button><button class="save" aria-label="' +
-      (saved ? "Unsave" : "Save") +
-      " " +
-      r.city +
-      '"><svg width="17" height="18" viewBox="0 0 20 22" fill="' +
-      (saved ? "currentColor" : "none") +
-      '" stroke="currentColor" stroke-width="1.6"><path d="M4 3Q4 2 5 2H15Q16 2 16 3V19L10 15L4 19Z"/></svg></button>';
+    row.innerHTML = '<button class="open"><span class="meta"><i></i><span class="publisher"></span><span class="stamp"></span></span><strong></strong><span class="sub"></span></button><button class="save"><svg width="17" height="18" viewBox="0 0 20 22" stroke="currentColor" stroke-width="1.6"><path d="M4 3Q4 2 5 2H15Q16 2 16 3V19L10 15L4 19Z"/></svg></button>';
+    row.querySelector(".publisher").textContent=r.source;
+    row.querySelector(".stamp").textContent=stamp.format(r.publishedAt)+" UTC";
+    row.querySelector("strong").textContent=r.title;
+    row.querySelector(".sub").textContent=[r.topic,r.country].filter(Boolean).join(" · ");
+    row.lastChild.setAttribute("aria-label",(saved?"Unsave ":"Save ")+r.title);
+    row.querySelector("svg").setAttribute("fill",saved?"currentColor":"none");
     row.firstChild.onclick = () => openReport(r);
     row.lastChild.onclick = () => toggle(r);
-    points.append(pin);
+    if(r.country) points.append(pin);
     feed.append(row);
   }
+  const mapped=visible.filter(r=>r.country).length;
+  $("#scope").textContent=mapped+" of "+visible.length+" mapped by country · Publisher headlines";
   if (!visible.length) {
     feed.innerHTML =
       '<div class="empty">' +
@@ -440,33 +388,18 @@ function show(html) {
 }
 function openReport(r) {
   mark(r.id);
-  if (location.hash !== "#demo/" + r.slug)
-    history.pushState(null, "", "#demo/" + r.slug);
-  show(
-    '<span class="demo">Fictional report · Demo</span><h2>' +
-      r.title +
-      "</h2><b>" +
-      r.city +
-      ", " +
-      r.country +
-      " · " +
-      stamp.format(r.publishedAt) +
-      " UTC</b><p>" +
-      r.summary +
-      '</p><b style="color:' +
-      statusColors[r.status] +
-      '">' +
-      r.status +
-      "</b> · " +
-      r.topic +
-      "<p>Marker shows the approximate city center.</p><hr><b>Simulated sources</b><ul>" +
-      r.sources.map((s) => "<li>" + s + "</li>").join("") +
-      '</ul><button id="locate">View on map</button><button id="remember">' +
-      (bookmarks.has(r.slug) ? "Remove from saved" : "Save report") +
-      "</button>",
-  );
+  if (location.hash !== "#report/" + r.slug)
+    history.pushState(null, "", "#report/" + r.slug);
+  show('<span class="demo">Publisher report</span><h2></h2><b></b><p></p><a target="_blank" rel="noopener noreferrer">Read original ↗</a><hr><button id="locate">View country</button><button id="remember"></button>');
+  $("article h2").textContent=r.title;
+  $("article b").textContent=r.source+" · "+stamp.format(r.publishedAt)+" UTC";
+  $("article p").textContent=r.topic+" · "+(r.country?"Country reference: "+r.country+". ":"")+"Fault Line has not independently verified this report.";
+  $("article a").href=r.url;
+  $("#remember").textContent=bookmarks.has(r.slug)?"Remove from saved":"Save report";
+  $("#locate").hidden=!r.country;
   $("#locate").onclick = () => {
     modal.close();
+    r=reports.find(item=>item.slug===r.slug)||r;
     if (!visible.includes(r)) {
       if (r.publishedAt < cutoff()) period.value = "";
       switchFeed(false);
@@ -478,7 +411,7 @@ function openReport(r) {
     if (detailed)
       detailed.easeTo({
         center: [lon, lat],
-        zoom: Math.max(7, detailed.getZoom()),
+        zoom: 4,
       });
     else draw();
     mark(r.id);
@@ -491,10 +424,10 @@ function openReport(r) {
     openReport(r);
   };
 }
-$("#about").onclick = () =>
-  show(
-    '<span class="demo">Preview</span><h2>Fault Line</h2><p>Independent coverage of conflict, protests, politics and disruptions around the world. All reports and sources here are fictional. The clock shows current UTC. Demo dates are simulated relative to page load. Time filters use rolling windows based on publication time.</p><b>How we label reports</b><p>Unconfirmed — one initial account without independent confirmation.</p><p>Developing — multiple accounts with key details still unresolved.</p><p>Verified — independent evidence supports the central claim.</p><p>Markers represent cities. MapLibre displays OpenFreeMap tiles with OpenStreetMap data. A basic Natural Earth map is available offline. Bookmarks stay in this browser.</p>',
-  );
+$("#about").onclick = $("#freshness").onclick = () => {
+ show('<h2>Fault Line</h2><p id="health"></p><p>We filter public RSS headlines by topic. Each headline links to its publisher. Fault Line has not independently verified these reports. Multiple links may cover the same event.</p><p>Markers show countries mentioned in headlines, not exact incident locations. Ambiguous reports stay in the feed. Time filters use publication dates. History depends on available feeds and this browser’s saved data.</p><p>MapLibre and OpenFreeMap use OpenStreetMap data. The offline map uses Natural Earth. Country data from <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">World Countries (ODbL)</a>.</p>');
+ $("#health").textContent=$("#freshness").title;
+};
 $("#close").onclick = () => modal.close();
 modal.onclick = (e) => {
   if (e.target === modal) modal.close();
@@ -504,8 +437,75 @@ modal.onclose = () => {
     history.replaceState(null, "", location.href.split("#")[0]);
 };
 function route() {
-  const r = reports.find((x) => "#demo/" + x.slug === location.hash);
+  const r = reports.find((x) => "#report/" + x.slug === location.hash);
   if (r) openReport(r);
   else modal.close();
 }
 window.onhashchange = route;
+
+function showCountry(members){
+ show("<h2></h2><p>Reports mentioning this country</p>");
+ $("article h2").textContent=members[0].country;
+ for(const r of members){
+  const b=document.createElement("button");
+  b.textContent=r.source+" · "+r.title;
+  b.style.textAlign="left";
+  b.onclick=()=>openReport(r);
+  $("article").append(b);
+ }
+}
+const historyKey="faultline-public-v1";
+let lastSuccess=0,fetching=false;
+function mergeReports(batch){
+ const byId=new Map(reports.map(r=>[r.slug,r]));
+ for(const r of batch){
+  if(!r || !/^[a-f0-9]{64}$/.test(r.slug) || !Object.hasOwn(colors,r.topic) ||
+    typeof r.title!=="string" || typeof r.source!=="string" ||
+    !Number.isFinite(r.publishedAt) || r.publishedAt>Date.now()+60000 ||
+    !/^https:\/\//i.test(r.url) || !URL.canParse(r.url) ||
+    (r.country && (!Number.isFinite(r.lat)||!Number.isFinite(r.lon)))) continue;
+  byId.set(r.slug,r);
+ }
+ reports=[...byId.values()].filter(r=>r.publishedAt>=Date.now()-45*86400000)
+  .sort((a,b)=>b.publishedAt-a.publishedAt).slice(0,3000)
+  .map((r,id)=>({...r,id,city:r.country||""}));
+}
+function indicate(label,description){
+ const badge=$("#freshness");
+ badge.textContent=label;
+ badge.title=description+" Last successful retrieval "+stamp.format(lastSuccess)+" UTC.";
+ badge.classList.toggle("current",label==="Live");
+}
+async function updateNews(){
+ if(fetching || location.protocol==="file:")return;
+ fetching=true;
+ try{
+   const response=await fetch("/api/reports",{signal:AbortSignal.timeout(24000)});
+   if(!response.ok)throw Error();
+   const d=await response.json();
+   if(!Array.isArray(d.reports)||!Number.isFinite(d.checked)||!d.healthy)throw Error();
+   const pending=location.hash && !modal.open;
+   mergeReports(d.reports);
+   lastSuccess=d.checked;
+   const stale=Date.now()-lastSuccess>20*60000;
+   indicate(stale?"Cached":d.healthy===d.total?"Live":"Partial",d.healthy+" of "+d.total+" feeds responding.");
+   try{localStorage.setItem(historyKey,JSON.stringify({checked:lastSuccess,reports}))}catch{}
+   render(true);
+   if(pending) route();
+ }catch{indicate("Cached","Feed refresh unavailable. Showing saved headlines.")}
+ finally{fetching=false}
+}
+function startNews(){
+ lastSuccess=baseline.checked;
+ mergeReports(baseline.reports);
+ try{
+   const cache=JSON.parse(localStorage.getItem(historyKey));
+   if(cache?.checked>=lastSuccess && Array.isArray(cache.reports)){
+     mergeReports(cache.reports);lastSuccess=cache.checked;
+   }
+ }catch{}
+ indicate("Cached","Showing the last available snapshot.");
+ render();route();updateNews();
+ setInterval(()=>{if(!document.hidden)updateNews()},300000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden && Date.now()-lastSuccess>300000)updateNews()});
+}
