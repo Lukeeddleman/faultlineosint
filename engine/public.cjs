@@ -40,12 +40,17 @@ async function collect(){
    const entry={...(result||old),next:Date.now()+(result||old).ttl*60000};
    cache.set(feed[0],entry);
    return entry;
-  }catch{return null}
+  }catch(error){
+   const reason=/^HTTP \d{3}$|^Invalid XML$|^No RSS items$|^Feed too large$/.test(error.message)?error.message:
+     error.name==="TimeoutError"?"Timeout":"Unavailable";
+   return {failure:{source:feed[0],reason}};
+  }
  })).then(results=>{
-   const ok=results.filter(Boolean);
+   const ok=results.filter(r=>!r.failure);
+   const unavailable=results.filter(r=>r.failure).map(r=>r.failure);
    const checked=Date.now();
    const rows=ok.flatMap(r=>r.rows).filter(r=>r.published>=checked-48*3600000);
-   return {checked,healthy:ok.length,total:feeds.length,reports:project(rows)};
+   return {checked,healthy:ok.length,total:feeds.length,unavailable,reports:project(rows)};
  }).finally(()=>{pending=null});
  return pending;
 }

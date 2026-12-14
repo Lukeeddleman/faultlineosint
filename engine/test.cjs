@@ -201,6 +201,7 @@ test("public collector uses the publisher roster, isolates failures and shares s
   assert.equal(result,second);
   assert.equal(result.total,32);
   assert.equal(result.healthy,31);
+  assert.deepEqual(result.unavailable,[{source:"NPR",reason:"HTTP 503"}]);
   for(const source of ["BBC World","CNA","Dawn","The Kyiv Independent"]){
     assert.ok(result.reports.some(r=>r.source===source && r.title.includes("city’s")));
   }

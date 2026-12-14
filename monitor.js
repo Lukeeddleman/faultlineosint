@@ -574,7 +574,8 @@ async function updateNews(){
    mergeReports(d.reports);
    lastSuccess=d.checked;
    const stale=Date.now()-lastSuccess>20*60000;
-   indicate(stale?"Cached":d.healthy===d.total?"Live":"Partial",d.healthy+" of "+d.total+" feeds responding.");
+   const missing=d.unavailable?.map(f=>f.source).join(", ");
+   indicate(stale?"Cached":d.healthy===d.total?"Live":"Partial",d.healthy+" of "+d.total+" feeds responding."+(missing?" Waiting for "+missing+".":""));
    try{localStorage.setItem(historyKey,JSON.stringify({checked:lastSuccess,reports:articles}))}catch{}
    render(true);
    if(pending) route();
