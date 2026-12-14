@@ -6,7 +6,7 @@ const path=require("node:path");
 const dir=path.resolve(__dirname,"../.faultline");
 const armed=path.join(dir,"live.json");
 const expected="faultlineosint";
-const redirect="http://127.0.0.1:4318/callback";
+const redirect="https://www.faultlineosint.org/api/x-callback";
 const tokenFile=path.join(dir,"x.dpapi");
 const scope="tweet.read tweet.write users.read offline.access";
 

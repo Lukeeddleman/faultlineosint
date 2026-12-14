@@ -79,9 +79,21 @@ test("loopback rejects wrong state and exchanges a valid PKCE callback",async()=
   let params;
   const fields=await authorize("demo",async u=>{
     params=new URL(u).searchParams;
-    const url=params.get("redirect_uri")+"?code=demo&state=";
-    assert.equal((await fetch(url+"bad")).status,403);
-    await fetch(url+params.get("state"));
+    assert.equal(params.get("redirect_uri"),"https://www.faultlineosint.org/api/x-callback");
+    const callback=require("../api/x-callback.js");
+    function relay(state){
+      let result;
+      callback({method:"GET",url:params.get("redirect_uri")+"?code=demo&next=https://example.org&state="+state},
+        {setHeader(){},writeHead(status,h){result={status,url:h?.Location}},end(){}});
+      return result;
+    }
+    assert.equal(relay("bad").status,400);
+    assert.equal((await fetch(relay("a".repeat(43)).url)).status,403);
+    const target=relay(params.get("state"));
+    assert.equal(target.status,303);
+    assert.equal(new URL(target.url).origin,"http://127.0.0.1:4318");
+    assert.equal(new URL(target.url).searchParams.has("next"),false);
+    await fetch(target.url);
   });
   assert.equal(require("node:crypto").createHash("sha256").update(fields.code_verifier).digest("base64url"),params.get("code_challenge"));
   const t=await exchange(fields,async(url,o)=>{
