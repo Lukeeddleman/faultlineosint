@@ -1,6 +1,7 @@
 [
  [
-  "18:42",
+  "tbilisi-1842",
+  8,
   "Tbilisi",
   "Georgia",
   44.8,
@@ -13,7 +14,8 @@
   "Local dispatch|Street footage"
  ],
  [
-  "18:26",
+  "port-sudan-1826",
+  35,
   "Port Sudan",
   "Sudan",
   37.22,
@@ -26,7 +28,8 @@
   "Field interview"
  ],
  [
-  "18:08",
+  "taipei-1808",
+  90,
   "Taipei",
   "Taiwan",
   121.56,
@@ -39,7 +42,8 @@
   "Committee calendar|Delegation statement"
  ],
  [
-  "17:53",
+  "buenos-aires-1753",
+  250,
   "Buenos Aires",
   "Argentina",
   -58.38,
@@ -52,7 +56,8 @@
   "Service bulletin|Station reports"
  ],
  [
-  "17:32",
+  "lisbon-1732",
+  490,
   "Lisbon",
   "Portugal",
   -9.14,
@@ -65,7 +70,8 @@
   "Terminal notice|Shipping agent"
  ],
  [
-  "17:10",
+  "ottawa-1710",
+  900,
   "Ottawa",
   "Canada",
   -75.7,
@@ -78,7 +84,8 @@
   "Order paper|Speaker’s announcement"
  ],
  [
-  "16:55",
+  "manila-1655",
+  1240,
   "Manila",
   "Philippines",
   120.98,
@@ -91,7 +98,8 @@
   "Operator notice|Passenger advisory"
  ],
  [
-  "16:32",
+  "goma-1632",
+  1690,
   "Goma",
   "DR Congo",
   29.23,
@@ -104,7 +112,8 @@
   "Mediator interview"
  ],
  [
-  "16:04",
+  "mexico-city-1604",
+  2550,
   "Mexico City",
   "Mexico",
   -99.13,
@@ -117,7 +126,8 @@
   "Local dispatch|Organizer statement"
  ],
  [
-  "15:53",
+  "perth-1553",
+  4400,
   "Perth",
   "Australia",
   115.86,
@@ -130,7 +140,8 @@
   "Utility bulletin|Municipal notice"
  ],
  [
-  "15:26",
+  "dakar-1526",
+  7900,
   "Dakar",
   "Senegal",
   -17.45,
@@ -143,7 +154,8 @@
   "Commission notice|Public register"
  ],
  [
-  "15:02",
+  "amman-1502",
+  12500,
   "Amman",
   "Jordan",
   35.93,
@@ -156,7 +168,8 @@
   "Delegation briefing|Host statement"
  ],
  [
-  "14:40",
+  "new-delhi-1440",
+  17300,
   "New Delhi",
   "India",
   77.21,
@@ -169,7 +182,8 @@
   "Union minutes|Meeting schedule"
  ],
  [
-  "14:28",
+  "stockholm-1428",
+  29800,
   "Stockholm",
   "Sweden",
   18.07,
@@ -182,7 +196,8 @@
   "Party briefing|Press pool"
  ],
  [
-  "14:12",
+  "san-francisco-1412",
+  51900,
   "San Francisco",
   "United States",
   -122.42,

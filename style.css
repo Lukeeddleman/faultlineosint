@@ -309,6 +309,7 @@ h1 {
   margin-left: auto;
   margin-right: 28px;
   font-size: 12px;
+  white-space: nowrap;
 }
 strong {
   display: block;
@@ -390,6 +391,16 @@ article button,
   display: none;
 }
 @media (max-width: 800px) {
+  #filters {
+    gap: 4px;
+    max-width: calc(100% - 60px);
+  }
+  #filters select {
+    min-width: 0;
+    padding: 0 3px;
+    font-size: 11px;
+  }
+  #filters #period { flex-shrink: 0; }
   header {
     padding: 0 13px;
     height: 60px;

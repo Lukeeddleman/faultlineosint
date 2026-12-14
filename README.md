@@ -14,7 +14,7 @@ Import the repository at its root as a static project (Other). vercel.json sets 
 
 - template.html and style.css define layout and theme.
 - monitor.js draws Natural Earth geography from world-atlas and controls navigation.
-- reports.json contains trusted build-time fixtures in the order time (UTC), city, country, longitude, latitude, region, topic, status, headline, summary, and simulated sources separated by pipes. Never insert untrusted feed data into these templates. Before accepting outside content, implement schema validation, text-safe rendering, persistent report IDs and source URL checks.
+- reports.json contains trusted build-time fixtures in the order stable slug, age in minutes at page load, city, country, longitude, latitude, region, topic, status, headline, summary, and simulated sources separated by pipes. Never insert untrusted feed data into these templates. Before accepting outside content, implement schema validation, text-safe rendering, persistent report IDs and source URL checks.
 - build.cjs bundles the preview. No API keys are required.
 - detail.js uses MapLibre GL JS and OpenFreeMap’s public Dark style. Browsers request geographic data directly from tiles.openfreemap.org. Keep provider attribution visible. The map falls back to the bundled canvas when initialization fails. Demo pins use approximate city centers and do not indicate street addresses.
 

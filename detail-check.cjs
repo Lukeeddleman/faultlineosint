@@ -59,6 +59,10 @@ const { chromium } = require("playwright");
       if (p.viewportSize().width > 800) assert.ok(layers.length);
     }
     await checkOverview();
+    await p.selectOption("#period","24");
+    assert.equal(await p.locator(".pin").count(),7);
+    assert.equal(await p.locator(".row").count(),7);
+    await p.selectOption("#period","");
     const start = await p.evaluate(() => detailed.getZoom());
     await p.locator(".cluster").first().click();
     await p.waitForFunction((z) => detailed.getZoom() > z + 0.5, start);

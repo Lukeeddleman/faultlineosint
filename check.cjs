@@ -22,6 +22,19 @@ const assert = require("node:assert/strict");
       await p.evaluate(() => document.fonts.ready);
       await p.screenshot({ path: "../" + width + ".png" });
       assert.equal(await p.locator(".row").count(), 15);
+      for (const [hours, count] of [["1",2],["6",4],["12",5],["24",7],["48",9],["168",11],["336",13],["720",14],["",15]]) {
+        await p.selectOption("#period", hours);
+        assert.equal(await p.locator(".row").count(), count);
+        assert.equal(await p.locator(".pin").count(), count);
+        assert.equal(await p.textContent("#count"), String(count));
+      }
+      await p.selectOption("#period","24");
+      await p.selectOption("#region","Europe");
+      assert.equal(await p.locator(".row").count(),2);
+      await p.selectOption("#topic","Politics");
+      assert.equal(await p.locator(".row").count(),0);
+      await p.click(".empty button");
+      assert.equal(await p.locator(".row").count(),15);
       if (width > 800) {
         const pin = p.locator(".pin").first();
         const before = await pin.boundingBox();

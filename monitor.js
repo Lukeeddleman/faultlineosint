@@ -1,9 +1,15 @@
 const $ = (s) => document.querySelector(s);
 const atlas = WORLD_DATA;
+const demoStart = Date.now();
+const stamp = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC", day: "numeric", month: "short",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
 const reports = REPORT_DATA.map(
   (
     [
-      time,
+      slug,
+      ageMinutes,
       city,
       country,
       lon,
@@ -18,7 +24,8 @@ const reports = REPORT_DATA.map(
     id,
   ) => ({
     id,
-    time,
+    slug,
+    publishedAt: demoStart - ageMinutes * 60000,
     city,
     country,
     lon,
@@ -29,7 +36,6 @@ const reports = REPORT_DATA.map(
     title,
     summary,
     sources: sources.split("|"),
-    slug: city.toLowerCase().replaceAll(" ", "-") + "-" + time.replace(":", ""),
   }),
 );
 const colors = {
@@ -44,6 +50,7 @@ const statusColors = {
   Unconfirmed: "#bac2cd",
 };
 const region = $("#region"),
+  period = $("#period"),
   topic = $("#topic"),
   query = $("#query"),
   feed = $("#feed"),
@@ -317,10 +324,22 @@ function toggle(r) {
   } catch {}
   render(true);
 }
+period.onchange = () => render();
+// Age reports out even when a monitor stays open for hours.
+function cutoff() {
+  return period.value ? Date.now() - Number(period.value) * 3600000 : -Infinity;
+}
+function refreshWindow() {
+  if (period.value && visible.some(r => r.publishedAt < cutoff())) render(true);
+}
+setInterval(refreshWindow, 15000);
+document.addEventListener("visibilitychange", refreshWindow);
 function render(keep = false) {
   const prev = feed.scrollTop;
+  const since = cutoff();
   visible = reports.filter(
     (r) =>
+      r.publishedAt >= since &&
       (!onlySaved || bookmarks.has(r.slug)) &&
       (!region.value || r.region === region.value) &&
       (!topic.value || r.topic === topic.value) &&
@@ -364,7 +383,7 @@ function render(keep = false) {
       '<button class="open"><span class="meta"><i></i>' +
       r.country +
       '<span class="stamp">' +
-      r.time +
+      stamp.format(r.publishedAt) +
       " UTC</span></span><strong>" +
       r.title +
       '</strong><span class="sub"><span class="status" style="--color:' +
@@ -396,7 +415,10 @@ function render(keep = false) {
         ? "No saved reports yet. Use the bookmark beside a headline to save it here."
         : "No reports match these filters.") +
       "<br><button>Show all reports</button></div>";
-    feed.querySelector("button").onclick = () => switchFeed(false);
+    feed.querySelector("button").onclick = () => {
+      period.value = "";
+      switchFeed(false);
+    };
   }
   feed.scrollTop = keep ? prev : 0;
   mark(keep ? hot : visible[0]?.id);
@@ -436,7 +458,7 @@ function openReport(r) {
       ", " +
       r.country +
       " · " +
-      r.time +
+      stamp.format(r.publishedAt) +
       " UTC</b><p>" +
       r.summary +
       '</p><b style="color:' +
@@ -453,7 +475,10 @@ function openReport(r) {
   );
   $("#locate").onclick = () => {
     modal.close();
-    if (!visible.includes(r)) switchFeed(false);
+    if (!visible.includes(r)) {
+      if (r.publishedAt < cutoff()) period.value = "";
+      switchFeed(false);
+    }
     stopZoom();
     zoom = 3;
     lon = r.lon;
@@ -476,7 +501,7 @@ function openReport(r) {
 }
 $("#about").onclick = () =>
   show(
-    '<span class="demo">Preview</span><h2>Fault Line</h2><p>Independent coverage of conflict, protests, politics and disruptions around the world. All reports and sources here are fictional. The clock shows current UTC. Report times belong to a sample day.</p><b>How we label reports</b><p>Unconfirmed — one initial account without independent confirmation.</p><p>Developing — multiple accounts with key details still unresolved.</p><p>Verified — independent evidence supports the central claim.</p><p>Markers represent cities. MapLibre displays OpenFreeMap tiles with OpenStreetMap data. A basic Natural Earth map is available offline. Bookmarks stay in this browser.</p>',
+    '<span class="demo">Preview</span><h2>Fault Line</h2><p>Independent coverage of conflict, protests, politics and disruptions around the world. All reports and sources here are fictional. The clock shows current UTC. Demo dates are simulated relative to page load. Time filters use rolling windows based on publication time.</p><b>How we label reports</b><p>Unconfirmed — one initial account without independent confirmation.</p><p>Developing — multiple accounts with key details still unresolved.</p><p>Verified — independent evidence supports the central claim.</p><p>Markers represent cities. MapLibre displays OpenFreeMap tiles with OpenStreetMap data. A basic Natural Earth map is available offline. Bookmarks stay in this browser.</p>',
   );
 $("#close").onclick = () => modal.close();
 modal.onclick = (e) => {
