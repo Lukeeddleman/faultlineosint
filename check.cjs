@@ -19,6 +19,23 @@ const assert = require("node:assert/strict");
       await p.evaluate(() => document.fonts.ready);
       await p.screenshot({ path: "../" + width + ".png" });
       assert.equal(await p.locator(".row").count(), 15);
+      if (width > 800) {
+        const pin = p.locator(".pin").first();
+        const before = await pin.boundingBox();
+        await pin.hover();
+        await p.mouse.wheel(0, -100);
+        await p.waitForFunction(() => zoom > 1 && zoom < 1.22);
+        await p.mouse.wheel(0, -100);
+        await p.waitForFunction(() => !frame && zoom > 1.4);
+        const after = await pin.boundingBox();
+        assert.ok(Math.hypot(after.x - before.x, after.y - before.y) < 1);
+        await p.mouse.wheel(0, -120);
+        await p.waitForFunction(() => frame && zoom > 1.5);
+        await p.mouse.wheel(0, 240);
+        await p.waitForFunction(() => !frame && zoom < 1.4);
+        await p.mouse.wheel(0, 240);
+        await p.waitForFunction(() => !frame && zoom === 1 && lon === 9 && lat === 14);
+      }
       await p.click(".save");
       await p.reload();
       await p.click("#saved");

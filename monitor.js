@@ -191,29 +191,70 @@ function draw() {
     el.style.top = Y(r.lat) + "px";
   }
 }
+let frame = 0, goal, lastFrame;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+function stopZoom() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  goal = null;
+}
 function resetMap() {
+  stopZoom();
   zoom = 1;
   lon = 9;
   lat = 14;
   draw();
 }
-function resize(f, x = w / 2, y = h / 2) {
-  const z = Math.max(1, Math.min(8, zoom * f));
-  lon += ((x - w / 2) / sx) * (1 - zoom / z);
-  lat -= ((y - h / 2) / sy) * (1 - zoom / z);
+function animateZoom(now) {
+  const dt = Math.max(1, Math.min(40, now - lastFrame));
+  lastFrame = now;
+  const done = reducedMotion.matches ||
+    (Math.abs(goal.z - zoom) < 0.0005 &&
+     Math.abs(goal.lon - lon) * sx < 0.1 &&
+     Math.abs(goal.lat - lat) * sy < 0.1);
+  const t = done ? 1 : 1 - Math.exp(-dt / 68);
+  const z = zoom + (goal.z - zoom) * t;
+  // Interpolate in screen space to keep the cursor's location stationary.
+  const weight = (goal.z * t) / z;
+  lon += (goal.lon - lon) * weight;
+  lat += (goal.lat - lat) * weight;
   zoom = z;
-  if (zoom === 1) resetMap();
-  else draw();
+  if (done) {
+    ({ z: zoom, lon, lat } = goal);
+    stopZoom();
+  } else frame = requestAnimationFrame(animateZoom);
+  draw();
+}
+function resize(f, x = w / 2, y = h / 2) {
+  if (!sx || !sy) return;
+  // Accumulate wheel input, but discard residual momentum on reversal.
+  const base = goal && (goal.z - zoom) * (f - 1) > 0 ? goal.z : zoom;
+  const z = Math.max(1, Math.min(8, base * f));
+  if (z === base && goal) return;
+  goal = z === 1 ? { z, lon: 9, lat: 14 } : {
+    z,
+    lon: lon + ((x - w / 2) / sx) * (1 - zoom / z),
+    lat: lat - ((y - h / 2) / sy) * (1 - zoom / z),
+  };
+  if (!frame) {
+    lastFrame = performance.now() - 8;
+    frame = requestAnimationFrame(animateZoom);
+  }
 }
 $("#plus").onclick = () => resize(1.5);
 $("#minus").onclick = () => resize(1 / 1.5);
 $("#home").onclick = resetMap;
 $("#expand").onclick = () => document.body.classList.toggle("full");
-canvas.onwheel = (e) => {
+$("#map").addEventListener("wheel", (e) => {
+  if (!e.deltaY || !e.target.closest("canvas, .pin")) return;
   e.preventDefault();
-  resize(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.offsetX, e.offsetY);
-};
+  const rect = canvas.getBoundingClientRect();
+  const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? h : 1;
+  const delta = Math.max(-240, Math.min(240, e.deltaY * unit));
+  resize(Math.exp(-delta * 0.002), e.clientX - rect.left, e.clientY - rect.top);
+}, { passive: false });
 canvas.onpointerdown = (e) => {
+  stopZoom();
   canvas.setPointerCapture(e.pointerId);
   const x = e.clientX,
     y = e.clientY,
@@ -387,6 +428,7 @@ function openReport(r) {
   $("#locate").onclick = () => {
     modal.close();
     if (!visible.includes(r)) switchFeed(false);
+    stopZoom();
     zoom = 3;
     lon = r.lon;
     lat = r.lat;
