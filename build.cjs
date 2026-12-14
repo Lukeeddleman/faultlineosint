@@ -4,7 +4,13 @@ const font = (file) =>
   "data:font/woff2;base64," +
   fs.readFileSync("node_modules/" + file).toString("base64");
 const page = read("template.html")
-  .replace("STYLE", () => read("style.css"))
+  .replace(
+    "STYLE",
+    () =>
+      read("node_modules/maplibre-gl/dist/maplibre-gl.css") +
+      "\n" +
+      read("style.css"),
+  )
   .replace(
     "INTERFONT",
     font("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"),
@@ -15,20 +21,27 @@ const page = read("template.html")
       "@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2",
     ),
   )
-  .replace("SCRIPT", () => read("monitor.js"))
+  .replace("SCRIPT", () => read("monitor.js") + "\n" + read("detail.js"))
   .replace("WORLD_DATA", () =>
     read("node_modules/world-atlas/countries-50m.json"),
   )
   .replace("REPORT_DATA", () =>
     JSON.stringify(JSON.parse(read("reports.json"))),
+  )
+  .replace(
+    "MAP_LIBRARY",
+    () =>
+      read("node_modules/maplibre-gl/dist/maplibre-gl.js").replace(
+        /<\/script/gi,
+        "<\\/script",
+      ) + "\n",
   );
-const licenses = [
-  "world-atlas",
-  "@fontsource-variable/inter",
-  "@fontsource/barlow-condensed",
-]
-  .map((pkg) => read("node_modules/" + pkg + "/LICENSE"))
-  .join("\n");
+const licenses =
+  ["world-atlas", "@fontsource-variable/inter", "@fontsource/barlow-condensed"]
+    .map((pkg) => read("node_modules/" + pkg + "/LICENSE"))
+    .join("\n") +
+  "\n" +
+  read("node_modules/maplibre-gl/LICENSE.txt");
 fs.mkdirSync("public", { recursive: true });
 fs.writeFileSync(
   "public/index.html",

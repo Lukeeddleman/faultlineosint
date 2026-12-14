@@ -12,6 +12,9 @@ const assert = require("node:assert/strict");
         deviceScaleFactor: width > 500 ? 0.7 : 1,
       });
       p.on("pageerror", console.error);
+      await p.route("https://tiles.openfreemap.org/**", (route) =>
+        route.abort(),
+      );
       await p.goto(
         require("node:url").pathToFileURL(__dirname + "/public/index.html")
           .href,
@@ -34,7 +37,9 @@ const assert = require("node:assert/strict");
         await p.mouse.wheel(0, 240);
         await p.waitForFunction(() => !frame && zoom < 1.4);
         await p.mouse.wheel(0, 240);
-        await p.waitForFunction(() => !frame && zoom === 1 && lon === 9 && lat === 14);
+        await p.waitForFunction(
+          () => !frame && zoom === 1 && lon === 9 && lat === 14,
+        );
       }
       await p.click(".save");
       await p.reload();

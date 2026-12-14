@@ -498,3 +498,83 @@ article button,
     gap: 6px;
   }
 }
+
+#detail {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.vector #detail {
+  opacity: 1;
+  pointer-events: auto;
+}
+.vector > canvas,
+.vector > small,
+.pin[hidden] {
+  display: none;
+}
+#points {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#points button {
+  pointer-events: auto;
+}
+.cluster {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #1c2733;
+  border: 1px solid #bcc7d0;
+  color: #f9fbfd;
+  font: 600 13px Inter;
+  box-shadow: 0 0 0 4px #b4c7d133;
+}
+.cluster:hover {
+  background: #425366;
+}
+#filters,
+#expand,
+.zoom,
+#legend {
+  z-index: 3;
+}
+#detail .maplibregl-ctrl-attrib {
+  background: #101820ee;
+  color: #d1dae3;
+}
+#detail .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+#detail .maplibregl-ctrl-attrib {
+  font-size: 10px;
+  line-height: 18px;
+  padding: 0 6px;
+}
+#detail .maplibregl-ctrl-bottom-right {
+  z-index: 4;
+}
+@media (max-width: 800px) {
+  .vector .zoom {
+    bottom: 32px;
+  }
+  .vector #legend {
+    bottom: 32px;
+  }
+}
+
+@media (max-width: 800px) {
+  #map:not(.vector) small {
+    display: block;
+    bottom: 0;
+    left: 12px;
+    font-size: 9px;
+  }
+  #map:not(.vector) #legend {
+    bottom: 15px;
+  }
+}

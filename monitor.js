@@ -106,7 +106,9 @@ let zoom = 1,
   sy;
 const X = (x) => w / 2 + (x - lon) * sx,
   Y = (y) => h / 2 - (y - lat) * sy;
+let detailed = null;
 function draw() {
+  if (detailed) return positionReports();
   w = canvas.clientWidth;
   h = canvas.clientHeight;
   if (!w || !h) return;
@@ -191,7 +193,9 @@ function draw() {
     el.style.top = Y(r.lat) + "px";
   }
 }
-let frame = 0, goal, lastFrame;
+let frame = 0,
+  goal,
+  lastFrame;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 function stopZoom() {
   cancelAnimationFrame(frame);
@@ -199,6 +203,7 @@ function stopZoom() {
   goal = null;
 }
 function resetMap() {
+  if (detailed) return detailed.easeTo(worldView());
   stopZoom();
   zoom = 1;
   lon = 9;
@@ -208,10 +213,11 @@ function resetMap() {
 function animateZoom(now) {
   const dt = Math.max(1, Math.min(40, now - lastFrame));
   lastFrame = now;
-  const done = reducedMotion.matches ||
+  const done =
+    reducedMotion.matches ||
     (Math.abs(goal.z - zoom) < 0.0005 &&
-     Math.abs(goal.lon - lon) * sx < 0.1 &&
-     Math.abs(goal.lat - lat) * sy < 0.1);
+      Math.abs(goal.lon - lon) * sx < 0.1 &&
+      Math.abs(goal.lat - lat) * sy < 0.1);
   const t = done ? 1 : 1 - Math.exp(-dt / 68);
   const z = zoom + (goal.z - zoom) * t;
   // Interpolate in screen space to keep the cursor's location stationary.
@@ -231,28 +237,39 @@ function resize(f, x = w / 2, y = h / 2) {
   const base = goal && (goal.z - zoom) * (f - 1) > 0 ? goal.z : zoom;
   const z = Math.max(1, Math.min(8, base * f));
   if (z === base && goal) return;
-  goal = z === 1 ? { z, lon: 9, lat: 14 } : {
-    z,
-    lon: lon + ((x - w / 2) / sx) * (1 - zoom / z),
-    lat: lat - ((y - h / 2) / sy) * (1 - zoom / z),
-  };
+  goal =
+    z === 1
+      ? { z, lon: 9, lat: 14 }
+      : {
+          z,
+          lon: lon + ((x - w / 2) / sx) * (1 - zoom / z),
+          lat: lat - ((y - h / 2) / sy) * (1 - zoom / z),
+        };
   if (!frame) {
     lastFrame = performance.now() - 8;
     frame = requestAnimationFrame(animateZoom);
   }
 }
-$("#plus").onclick = () => resize(1.5);
-$("#minus").onclick = () => resize(1 / 1.5);
+$("#plus").onclick = () => (detailed ? detailed.zoomIn() : resize(1.5));
+$("#minus").onclick = () => (detailed ? detailed.zoomOut() : resize(1 / 1.5));
 $("#home").onclick = resetMap;
 $("#expand").onclick = () => document.body.classList.toggle("full");
-$("#map").addEventListener("wheel", (e) => {
-  if (!e.deltaY || !e.target.closest("canvas, .pin")) return;
-  e.preventDefault();
-  const rect = canvas.getBoundingClientRect();
-  const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? h : 1;
-  const delta = Math.max(-240, Math.min(240, e.deltaY * unit));
-  resize(Math.exp(-delta * 0.002), e.clientX - rect.left, e.clientY - rect.top);
-}, { passive: false });
+$("#map").addEventListener(
+  "wheel",
+  (e) => {
+    if (detailed || !e.deltaY || !e.target.closest("canvas, .pin")) return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? h : 1;
+    const delta = Math.max(-240, Math.min(240, e.deltaY * unit));
+    resize(
+      Math.exp(-delta * 0.002),
+      e.clientX - rect.left,
+      e.clientY - rect.top,
+    );
+  },
+  { passive: false },
+);
 canvas.onpointerdown = (e) => {
   stopZoom();
   canvas.setPointerCapture(e.pointerId);
@@ -333,7 +350,16 @@ function render(keep = false) {
     }
     pin.setAttribute("aria-label", r.city + " — " + r.title);
     pin.innerHTML = "<span>" + r.city + "</span>";
-    pin.onclick = () => openReport(r);
+    pin.onclick = () => {
+      if (detailed) {
+        detailed.easeTo({
+          center: [r.lon, r.lat],
+          zoom: Math.max(4, detailed.getZoom()),
+        });
+        row.scrollIntoView({ block: "nearest" });
+      }
+      openReport(r);
+    };
     row.innerHTML =
       '<button class="open"><span class="meta"><i></i>' +
       r.country +
@@ -419,7 +445,7 @@ function openReport(r) {
       r.status +
       "</b> · " +
       r.topic +
-      "<hr><b>Simulated sources</b><ul>" +
+      "<p>Marker shows the approximate city center.</p><hr><b>Simulated sources</b><ul>" +
       r.sources.map((s) => "<li>" + s + "</li>").join("") +
       '</ul><button id="locate">View on map</button><button id="remember">' +
       (bookmarks.has(r.slug) ? "Remove from saved" : "Save report") +
@@ -432,7 +458,12 @@ function openReport(r) {
     zoom = 3;
     lon = r.lon;
     lat = r.lat;
-    draw();
+    if (detailed)
+      detailed.easeTo({
+        center: [lon, lat],
+        zoom: Math.max(7, detailed.getZoom()),
+      });
+    else draw();
     mark(r.id);
     feed
       .querySelector('[data-id="' + r.id + '"]')
@@ -445,7 +476,7 @@ function openReport(r) {
 }
 $("#about").onclick = () =>
   show(
-    '<span class="demo">Preview</span><h2>Fault Line</h2><p>Independent coverage of conflict, protests, politics and disruptions around the world. All reports and sources here are fictional. The clock shows current UTC. Report times belong to a sample day.</p><b>How we label reports</b><p>Unconfirmed — one initial account without independent confirmation.</p><p>Developing — multiple accounts with key details still unresolved.</p><p>Verified — independent evidence supports the central claim.</p><p>Markers represent cities. Geography from Natural Earth via World Atlas. Bookmarks stay in this browser.</p>',
+    '<span class="demo">Preview</span><h2>Fault Line</h2><p>Independent coverage of conflict, protests, politics and disruptions around the world. All reports and sources here are fictional. The clock shows current UTC. Report times belong to a sample day.</p><b>How we label reports</b><p>Unconfirmed — one initial account without independent confirmation.</p><p>Developing — multiple accounts with key details still unresolved.</p><p>Verified — independent evidence supports the central claim.</p><p>Markers represent cities. MapLibre displays OpenFreeMap tiles with OpenStreetMap data. A basic Natural Earth map is available offline. Bookmarks stay in this browser.</p>',
   );
 $("#close").onclick = () => modal.close();
 modal.onclick = (e) => {
@@ -461,5 +492,3 @@ function route() {
   else modal.close();
 }
 window.onhashchange = route;
-render();
-route();
