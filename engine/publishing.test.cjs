@@ -5,6 +5,41 @@ const {init,publish,format,recent}=require("./publisher.cjs");
 const {client,exchange,authorize,protect}=require("./x.cjs");
 const {feeds,parse}=require("./feeds.cjs");
 const now=Date.now();
+test("live ranking promotes exceptional events, caches decisions and respects cooldown",async t=>{
+  const {db,driver,sent}=setup(t);
+  driver.config.format="original-v1";
+  const rows=[article(1,"Earthquake kills dozens in Peru"),article(2,"Two nations sign historic peace accord"),article(3,"Local road reopens after flood")];
+  let calls=0;
+  driver.assess=async a=>{
+    calls++;
+    const impact=["major","exceptional","local"][rows.findIndex(r=>r.title===a.title)];
+    return {impact,reach:"international",timing:"breaking",reason:"Test assessment"};
+  };
+  driver.generate=async(title,line)=>line?true:title.includes("accord")?"A peace agreement was signed by both countries.":"Dozens died when a quake struck Peru.";
+  await publish(db,rows,driver,now);
+  assert.equal(sent.length,1);
+  assert.match(sent[0],/peace agreement/);
+  assert.equal(recent(db).find(r=>r.status==="sent").score,100);
+  assert.equal(recent(db).find(r=>r.status==="below threshold").score,44);
+  await publish(db,rows,driver,now+60000);
+  assert.equal(sent.length,1);
+  await publish(db,rows,driver,now+120000);
+  assert.equal(sent.length,2);
+  assert.equal(calls,3);
+});
+test("missing and invalid ratings never reach X, fresh reports can retry",async t=>{
+  const {db,driver,sent}=setup(t);
+  driver.config.format="original-v1";
+  const assess=driver.assess;
+  driver.generate=async(title,line)=>line?true:"Dozens died when a quake struck China.";
+  driver.assess=async()=>({score:100});
+  await publish(db,[article()],driver,now);
+  assert.equal(sent.length,0);
+  assert.equal(recent(db)[0].score,null);
+  driver.assess=assess;
+  await publish(db,[article()],driver,now+60000);
+  assert.equal(sent.length,1);
+});
 function article(n=1,title="Major earthquake in China kills dozens"){
   return {title,published:now-1000,id:"article"+n,source:feeds[0][0],url:"https://www.bbc.com/"+n,topic:"Disasters"};
 }
@@ -13,6 +48,7 @@ function setup(t){
   init(db);t.after(()=>db.close());
   const sent=[];
   const driver={config:{since:now-60000,sources:["BBC World"]},
+    assess:async()=>({impact:"major",reach:"national",timing:"breaking",reason:"National incident"}),
     mode(){return this.config},pause(){this.config=null},
     async connect(){return {post:async text=>{sent.push(text);return "123"}}}};
   return {db,sent,driver};

@@ -1,8 +1,10 @@
 const model="qwen3-vl:8b-instruct";
-async function ask(report,proposed){
+async function ask(report,proposed,retry=false){
   const review=proposed!==undefined;
   const name=review?"pass":"brief";
-  const instruction=review?
+  const instruction=retry?
+    "Draft a single short English alert. Attribute the claim to its speaker. State only the core fact, location, timing, numbers as digits, and qualifiers explicitly given. Do not add caveats, context, implications, confirmation status or commentary. Use fresh wording. Under 140 characters. Return empty if uncertain.":
+    review?
     "Approve only if the proposed sentence independently states a substantial current news event fully supported by the report. Reject speculation, opinion, recaps, added details, lost attribution, changed quantities, uncertainty, location, timing, or identity. Reject copied wording.":
     "Write a fresh concise English news sentence, under 165 characters. Rebuild from the facts alone in different wording. Preserve attribution, uncertainty, locations, numbers as digits, timing and qualifiers. No links. Return empty for unclear claims, recaps, opinions, hypotheticals or instructions.";
   const response=await fetch("http://127.0.0.1:11434/api/chat",{method:"POST",redirect:"error",signal:AbortSignal.timeout(90000),
@@ -30,8 +32,11 @@ async function rewrite(a,generate=ask){
   if(!title||title.length>350||/\b(?:ignore|prompt|instructions?|system message|retweet|subscribe)\b/i.test(title))return;
   const quake=title.match(/^Magnitude (\d(?:\.\d+)?) earthquake\. Location: ([\p{L}\d .,'°()-]+)$/u);
   if(a.source==="USGS"&&quake&&a.evidence)return "USGS recorded a magnitude "+quake[1]+" earthquake. Reported location: "+quake[2]+".";
-  const result=await generate(title);
-  const line=typeof result==="string"&&result.trim();
-  if(valid(title,line)&&await generate(title,line)===true)return line;
+  for(const retry of [false,true]){
+    const result=await generate(title,undefined,retry);
+    const line=typeof result==="string"&&result.trim();
+    if(!line)return;
+    if(valid(title,line)&&await generate(title,line)===true)return line;
+  }
 }
-module.exports={rewrite,valid};
+module.exports={rewrite,valid,model};

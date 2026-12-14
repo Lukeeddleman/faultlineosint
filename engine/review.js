@@ -170,7 +170,7 @@ async function refresh() {
     data = current;
     const {handle,recent,trial}=data.publishing||{recent:[]};
     $("publisher").textContent=offline?"X archive":handle?"X enabled @"+handle:"X preview only";
-    $("policy").textContent=offline?"Saved records":handle?data.publishing.sources.length+" inputs for original briefs. Run Pause-X.cmd to suspend new posts.":"No posts will be sent. Preview includes the last 24 hours on first run.";
+    $("policy").textContent=offline?"Saved records":handle?data.publishing.sources.length+" feeds · Qwen "+data.publishing.threshold+"+ for X · "+data.publishing.priority+"+ priority · Pause-X.cmd stops posting.":"No posts will be sent. Preview includes the last 24 hours on first run.";
     $("outbox").replaceChildren();
     if(trial && !handle){
       $("policy").textContent=(trial.checked>=trial.end?"Trial window ended. ":"24-hour trial ends "+utc(trial.end)+". ")+
@@ -180,6 +180,7 @@ async function refresh() {
     for(const entry of recent){
       const item=add($("outbox"),"details","");
       add(item,"summary",entry.status+" · "+utc(entry.created));
+      if(entry.score!=null)add(item,"p",(entry.score>=data.publishing.priority?"Priority · ":"")+entry.score+"/100 · "+entry.reason);
       add(item,"p",entry.text);
       if(entry.xid) add(item,"a","View on X").href="https://x.com/i/status/"+entry.xid;
     }

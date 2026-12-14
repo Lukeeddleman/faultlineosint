@@ -22,6 +22,8 @@ The Candidates view uses headline keywords. Choose multiple topics to include ma
 
 ## Regional monitoring
 
+Live X publishing uses the same local Qwen 8B model as the editor. Fresh topic matches that pass source, format, grouping and exclusion checks can be scored even without a keyword from the old preview list. Impact, geographic reach and timing determine significance. Background items score at most 39. A single reported casualty without wider effects can be downgraded. The highest score of 75 or more goes first, with 90 or more marked priority. Ratings are cached in local SQLite. A missing rating blocks dispatch and can be retried while fresh. Significance does not verify a report. The private dashboard shows recent scores and reasons. Public website selection and the offline trial are independent of X ranking.
+
 The 16 feeds in engine/regional.json run on a separate schedule and write to .faultline/regional.db. They appear in the private review dashboard and its offline snapshot. Use Regional only to inspect these sources or Core sources for the original 16. An article matching an existing core URL appears once under Core sources. The trial reads the core database. The live publisher considers selected inputs from both databases. The public API uses its original 11 feeds.
 
 If the monitor is already running on the previous version during the trial, run Start-Trial.cmd once to load the new code and resume the same trial window. No reauthorization is needed.

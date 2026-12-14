@@ -2,29 +2,33 @@ const {groupCoverage}=require("../coverage.js");
 const {project}=require("./public.cjs");
 const {compose,significant,label,deaths}=require("./editorial.cjs");
 const x=require("./x.cjs");
+const scoring=require("./score.cjs");
 const minute=60000, day=1440*minute;
 const major=/\b(?:mass protests?|protests? erupt|riots?|violent clashes|drone strikes?|cyber attacks?|nationwide outage|coup|martial law|state of emergency|assassinat\w*|invasion|cease[ -]?fire|mass shooting|massacre|terrorist attack|air ?strikes?|missile attacks?|dam collapse|tsunami|plane crash|earthquake|government shutdown|prime minister resigns|president resigns|internet shutdown|nationwide blackout|ransomware|cyberattack|data breach|mass casualties|dozens|hundreds|hostages|mine explosion|helicopter crash|bombing|fatalities|death toll|(?:[3-9]|[1-9][0-9]+|three|four|five|six|seven|eight|nine|ten) (?:people )?(?:killed|dead|wounded|arrested)|storm parliament|emergency declared|millions|thousands|declassified|spy ring)\b/i;
 const exclude=/[?@\uff20#\u202a-\u202e\u2066-\u2069]|\b(?:honou?r|tribute|funeral|vigil|mourns|video|apparently|reportedly|analysis|explained|explains|could|may happen|might|what we know|how to|live updates|recap|rumou?rs?|denies|hoax|false|fact.check|correction|retracted|simulation|drill|alleged|suspected|forecast|warns|threatens|anniversary)\b|https?:|www\.|[\w-]+\.[a-z]{2,}\b/i;
 
-function format(article,links=false,coverage=[article],key=article.slug||article.id,update=false){
+function format(article,links=false,coverage=[article],key=article.slug||article.id,update=false,ranked=false){
   if(!article.title || exclude.test(article.title) ||
-    (!major.test(article.title) && !update && article.source!=="GDACS"))return;
+    (!ranked && !major.test(article.title) && !update && article.source!=="GDACS"))return;
+  if(ranked && (article.title.length>350 || /\b(?:ignore|prompt|instructions?|system message|retweet|subscribe)\b/i.test(article.title)))return;
   if(article.source==="USGS" && !article.evidence)return;
   return compose(article,coverage,key,update,links);
 }
 
 function init(db){
+  db.exec("CREATE TABLE IF NOT EXISTS ratings(slug TEXT PRIMARY KEY, score INTEGER, reason TEXT)");
   db.exec("CREATE TABLE IF NOT EXISTS drafts(slug TEXT PRIMARY KEY, root TEXT, article TEXT, source TEXT, kind TEXT, country TEXT, deaths INTEGER, headline TEXT, url TEXT, published INTEGER);"+
     "CREATE TABLE IF NOT EXISTS outbox(slug TEXT PRIMARY KEY, created INTEGER, status TEXT, text TEXT, attempted INTEGER, xid TEXT);"+
     "CREATE TABLE IF NOT EXISTS aliases(slug TEXT PRIMARY KEY, event TEXT)");
 }
 
 function recent(db){
-  return db.prepare("SELECT created,status,text,xid FROM outbox ORDER BY created DESC,rowid DESC LIMIT 8").all();
+  return db.prepare("SELECT created,status,text,xid,score,reason FROM outbox o LEFT JOIN ratings USING(slug) ORDER BY created DESC,o.rowid DESC LIMIT 8").all();
 }
 
 async function publish(db,rows,driver=x,now=Date.now()){
   const config=driver.mode();
+  const ranked=!!config && (driver===x || config.format==="original-v1");
   const index=new Map(rows.map(r=>[r.id,r]));
   const groups=groupCoverage(project(rows.filter(r=>r.topic && r.published>=now-2*day))).reverse();
   const lookup=db.prepare("SELECT event FROM aliases WHERE slug=?");
@@ -34,13 +38,14 @@ async function publish(db,rows,driver=x,now=Date.now()){
   try{
     db.exec("DELETE FROM outbox WHERE status='preview' AND slug NOT IN (SELECT slug FROM drafts)");
     db.prepare("DELETE FROM outbox WHERE created<?").run(now-30*day);
+    db.exec("DELETE FROM ratings WHERE slug NOT IN (SELECT slug FROM outbox)");
     db.exec("DELETE FROM drafts WHERE slug NOT IN (SELECT slug FROM outbox)");
     db.exec("DELETE FROM aliases WHERE event NOT IN (SELECT slug FROM outbox)");
     for(const {coverage} of groups){
       for(const r of coverage)r.evidence=index.get(r.slug)?.evidence;
       const allowed=r=>!config||config.sources.includes(r.source);
       const context=coverage.filter(r=>allowed(r)&&!exclude.test(r.title));
-      const draft=(r,key=r.slug,update=false)=>format(r,config?.links===true,context,key,update);
+      const draft=(r,key=r.slug,update=false)=>format(r,config?.links===true,context,key,update,ranked);
       const known=[...new Set(coverage.map(r=>lookup.get(r.slug)?.event).filter(Boolean))];
       const previous=known[0];
       const candidate=coverage.find(r=>r.publishedAt<=now && r.publishedAt>=now-(config?20*minute:day)
@@ -97,25 +102,51 @@ async function publish(db,rows,driver=x,now=Date.now()){
     db.prepare("UPDATE outbox SET status='check X' WHERE status='sending' AND attempted<?").run(now-2*minute);
     return;
   }
-  const next=db.prepare("SELECT * FROM outbox WHERE status='queued' ORDER BY created,rowid LIMIT 1").get();
-  if(!next)return;
+  if(ranked){
+    const pending=db.prepare("SELECT o.slug FROM outbox o LEFT JOIN ratings USING(slug) WHERE status='queued' AND score IS NULL ORDER BY created,o.rowid").all();
+    const save=db.prepare("INSERT OR IGNORE INTO ratings VALUES(?,?,?)");
+    const skip=db.prepare("UPDATE outbox SET status='below threshold' WHERE slug=? AND status='queued'");
+    const start=Date.now();
+    for(const {slug} of pending){
+      if(driver.mode()?.since!==config.since)return;
+      const item=inputs.get(slug);
+      if(!item)continue;
+      try{
+        const rating=scoring.grade(await (driver.assess||scoring.assess)(item.r));
+        save.run(slug,rating.score,rating.reason);
+        if(rating.score<scoring.threshold)skip.run(slug);
+      }catch{
+        console.error("Local scoring unavailable. Unrated stories remain private.");
+        break;
+      }
+      if(Date.now()-start>15000)break;
+    }
+    if(driver.mode()?.since!==config.since)return;
+  }
+  const candidates=ranked?db.prepare("SELECT o.* FROM outbox o JOIN ratings USING(slug) WHERE status='queued' AND score>=? ORDER BY score DESC,created,o.rowid LIMIT 3").all(scoring.threshold):
+    db.prepare("SELECT * FROM outbox WHERE status='queued' ORDER BY created,rowid LIMIT 1").all();
+  if(!candidates.length)return;
   if(db.prepare("SELECT 1 FROM outbox WHERE attempted>?").get(now-2*minute) ||
      db.prepare("SELECT count(*) AS n FROM outbox WHERE attempted>?").get(now-day).n>=x.dailyLimit)return;
-  const input=inputs.get(next.slug);
-  if(!input)return;
-  if(driver===x || config.format==="original-v1"){
+  let next,input;
+  for(const candidate of candidates){
+    if(driver.mode()?.since!==config.since)return;
+    input=inputs.get(candidate.slug);
+    if(!input)continue;
+    if(!ranked){next=candidate;break}
     const {r,context,event,update}=input;
     let brief;
     try{brief=await require("./brief.cjs").rewrite(r,driver.generate)}
     catch{console.error("Local editor unavailable. Retrying fresh reports only.");return}
     const text=brief && compose({...r,brief},context,event,update,config.links);
     if(!text || db.prepare("SELECT 1 FROM outbox WHERE status='sent' AND instr(text,?)>0 AND attempted>?").get("\n\n"+brief+"\n\n",now-day)){
-      db.prepare("UPDATE outbox SET status='held' WHERE slug=? AND status='queued'").run(next.slug);
-      return;
+      db.prepare("UPDATE outbox SET status='held' WHERE slug=? AND status='queued'").run(candidate.slug);
+      continue;
     }
-    next.text=text;
-    if(driver.mode()?.since!==config.since)return;
+    next={...candidate,text};
+    break;
   }
+  if(!next || driver.mode()?.since!==config.since)return;
   let api;
   try{api=await driver.connect(config)}
   catch{driver.pause(); console.error("X disabled: account verification failed.");return}
