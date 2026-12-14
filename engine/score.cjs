@@ -1,5 +1,5 @@
 const {model}=require("./brief.cjs");
-const threshold=75, priority=90;
+const threshold=60, priority=90;
 const levels={routine:0,local:24,regional:46,major:66,exceptional:82};
 const scope={limited:0,regional:4,national:8,international:10};
 const stage={background:0,developing:5,breaking:10};

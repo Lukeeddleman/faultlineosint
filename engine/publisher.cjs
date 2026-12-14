@@ -3,9 +3,9 @@ const {project}=require("./public.cjs");
 const {compose,significant,label,deaths}=require("./editorial.cjs");
 const x=require("./x.cjs");
 const scoring=require("./score.cjs");
-const minute=60000, day=1440*minute;
+const minute=60000, day=1440*minute, maxAgeMinutes=90, maxAge=maxAgeMinutes*minute;
 const major=/\b(?:mass protests?|protests? erupt|riots?|violent clashes|drone strikes?|cyber attacks?|nationwide outage|coup|martial law|state of emergency|assassinat\w*|invasion|cease[ -]?fire|mass shooting|massacre|terrorist attack|air ?strikes?|missile attacks?|dam collapse|tsunami|plane crash|earthquake|government shutdown|prime minister resigns|president resigns|internet shutdown|nationwide blackout|ransomware|cyberattack|data breach|mass casualties|dozens|hundreds|hostages|mine explosion|helicopter crash|bombing|fatalities|death toll|(?:[3-9]|[1-9][0-9]+|three|four|five|six|seven|eight|nine|ten) (?:people )?(?:killed|dead|wounded|arrested)|storm parliament|emergency declared|millions|thousands|declassified|spy ring)\b/i;
-const exclude=/[?@\uff20#\u202a-\u202e\u2066-\u2069]|\b(?:honou?r|tribute|funeral|vigil|mourns|video|apparently|reportedly|analysis|explained|explains|could|may happen|might|what we know|how to|live updates|recap|rumou?rs?|denies|hoax|false|fact.check|correction|retracted|simulation|drill|alleged|suspected|forecast|warns|threatens|anniversary)\b|https?:|www\.|[\w-]+\.[a-z]{2,}\b/i;
+const exclude=/[?@\uff20#\u202a-\u202e\u2066-\u2069]|\b(?:honou?r|tribute|funeral|vigil|mourns|video|analysis|explained|explains|could|may happen|might|what we know|how to|live updates|recap|rumou?rs?|denies|hoax|false|fact.check|correction|retracted|simulation|drill|forecast|warns|threatens|anniversary)\b|https?:|www\.|[\w-]+\.[a-z]{2,}\b/i;
 
 function format(article,links=false,coverage=[article],key=article.slug||article.id,update=false,ranked=false){
   if(!article.title || exclude.test(article.title) ||
@@ -48,7 +48,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
       const draft=(r,key=r.slug,update=false)=>format(r,config?.links===true,context,key,update,ranked);
       const known=[...new Set(coverage.map(r=>lookup.get(r.slug)?.event).filter(Boolean))];
       const previous=known[0];
-      const candidate=coverage.find(r=>r.publishedAt<=now && r.publishedAt>=now-(config?20*minute:day)
+      const candidate=coverage.find(r=>r.publishedAt<=now && r.publishedAt>=now-(config?maxAge:day)
         && (!config || (r.publishedAt>config.since && config.sources.includes(r.source))) && draft(r));
       if(!previous && !candidate)continue;
       const event=previous||candidate.slug;
@@ -59,7 +59,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
           .run(slug,event,r.slug,r.source,label(r),r.country||"",deaths(r.title),r.title,r.url,r.publishedAt);
       };
       if(!previous){
-        const fresh=config && coverage.every(r=>r.publishedAt>config.since && r.publishedAt>=now-20*minute);
+        const fresh=config && coverage.every(r=>r.publishedAt>config.since && r.publishedAt>=now-maxAge);
         add(event,candidate,draft(candidate),fresh?"queued":"preview");
       }
       if(!config || known.length>1)continue;
@@ -70,7 +70,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
           const slug=event+"-update-"+deaths(change.title);
           const at=index.get(change.slug).changed || change.publishedAt;
           const text=draft(change,event,true);
-          if(text && at>last.attempted && at>=now-20*minute && at<=now &&
+          if(text && at>last.attempted && at>=now-maxAge && at<=now &&
              !db.prepare("SELECT 1 FROM outbox WHERE slug=?").get(slug))add(slug,change,text,"queued");
         }
       }
@@ -80,7 +80,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
         if(!r)continue;
         const update=q.slug!==event;
         const at=update?index.get(r.slug).changed||r.publishedAt:r.publishedAt;
-        if(at>config.since && at>=now-20*minute && at<=now){
+        if(at>config.since && at>=now-maxAge && at<=now){
           const text=draft(r,event,update);
           if(text){
             db.prepare("UPDATE outbox SET text=? WHERE slug=? AND status='queued'").run(text,q.slug);
@@ -152,7 +152,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
   catch{driver.pause(); console.error("X disabled: account verification failed.");return}
   if(driver.mode()?.since!==config.since)return;
   if(driver===x)now=Date.now();
-  if(input.at<now-20*minute)return;
+  if(input.at<now-maxAge)return;
   // Reserve before network I/O. A lost reply or a crash must not resend a post.
   const claimed=db.prepare("UPDATE outbox SET status='sending', text=?, attempted=? WHERE slug=? AND status='queued' "+
     "AND NOT EXISTS(SELECT 1 FROM outbox WHERE attempted>?) "+
@@ -167,4 +167,4 @@ async function publish(db,rows,driver=x,now=Date.now()){
     console.error("X disabled. Check account before rearming.",/^X HTTP \d+$/.test(e.message)?e.message:"Uncertain response");
   }
 }
-module.exports={init,recent,publish,format};
+module.exports={init,recent,publish,format,maxAgeMinutes};

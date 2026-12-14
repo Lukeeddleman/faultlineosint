@@ -99,7 +99,7 @@ function createStore(path,feeds=deskFeeds) {
     const live=x.mode();
     return {
       publishing:{handle:live?.handle||null, sources:live?.sources||[],recent:publisher.recent(db),
-        threshold:require("./score.cjs").threshold,priority:require("./score.cjs").priority,
+        maxAgeMinutes:publisher.maxAgeMinutes,threshold:require("./score.cjs").threshold,priority:require("./score.cjs").priority,
         trial:path===":memory:"?null:require("./trial.cjs").summary()},
       feeds: feeds.map(([name]) => ({
         name,

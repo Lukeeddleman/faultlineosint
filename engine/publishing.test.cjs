@@ -5,6 +5,34 @@ const {init,publish,format,recent}=require("./publisher.cjs");
 const {client,exchange,authorize,protect}=require("./x.cjs");
 const {feeds,parse}=require("./feeds.cjs");
 const now=Date.now();
+test("score 60 and 90 minutes are inclusive for live dispatch",async t=>{
+  const {db,driver,sent}=setup(t);
+  driver.config.format="original-v1";
+  driver.config.since=now-120*60000;
+  driver.assess=async()=>({impact:"regional",reach:"regional",timing:"breaking",reason:"Regional disruption"});
+  driver.generate=async(_,line)=>line?true:"A suspected cyberattack disrupted rail service across France.";
+  const row={...article(82,"French trains halted by suspected cyberattack"),topic:"Cyber",published:now-90*60000};
+  await publish(db,[{...row,published:row.published-1}],driver,now);
+  assert.equal(recent(db).length,0);
+  await publish(db,[row],driver,now);
+  assert.equal(recent(db)[0].score,60);
+  assert.equal(sent.length,1);
+  assert.match(sent[0],/suspected cyberattack/);
+});
+test("qualified news is eligible only with preserved uncertainty",()=>{
+  const {valid}=require("./brief.cjs");
+  for(const word of ["reportedly","apparently","alleged","allegedly","suspected"]){
+    const title=["reportedly","apparently","allegedly"].includes(word)?
+      "Cyberattack "+word+" halts rail service in France":"French trains halted by "+word+" cyberattack";
+    const line=title.startsWith("Cyberattack")?"Rail services in France were "+word+" disrupted by a cyberattack.":
+      "A "+word+" cyberattack disrupted rail services in France.";
+    assert.ok(format(article(1,title)));
+    assert.ok(valid(title,line));
+    assert.equal(valid(title,line.replace(word+" ","")),false);
+  }
+  for(const term of ["rumor","recap","retracted","drill","forecast"])
+    assert.equal(format(article(1,"Earthquake "+term)),undefined);
+});
 test("live ranking promotes exceptional events, caches decisions and respects cooldown",async t=>{
   const {db,driver,sent}=setup(t);
   driver.config.format="original-v1";
