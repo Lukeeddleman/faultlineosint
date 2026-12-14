@@ -51,11 +51,14 @@ test("normalizes links and filters anniversary items", () => {
   );
   assert.equal(rows[0].id, rows[1].id);
   assert.equal(classify("Anniversary of mall shooting"), null);
-  assert.equal(classify("Protesters gather in capital"), "Protests");
+  assert.equal(classify("Protesters gather in capital"), "Civil unrest");
   assert.equal(classify("Prime minister resigns"), "Politics");
   assert.equal(classify("Earthquake shuts down roads"), "Disasters");
-  assert.equal(classify("Cyberattack disrupts service"), "Infrastructure");
+  assert.equal(classify("Cyberattack disrupts service"), "Cyber");
   assert.equal(classify("Shooting under investigation"), "Violence");
+  for(const title of ["Ransomware hits hospital","DDoS attack interrupts service","Ministry reports data breach"]) assert.equal(classify(title),"Cyber");
+  assert.equal(classify("Regional grid blackout"),"Infrastructure");
+  assert.equal(classify("Declassified files released"),"Intelligence");
   assert.equal(classify("Ceasefire announced"), "Conflict");
 });
 test("a corrected headline replaces its previous version and retains first detection", () => {

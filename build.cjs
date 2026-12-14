@@ -21,7 +21,7 @@ const page = read("template.html")
       "@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2",
     ),
   )
-  .replace("SCRIPT", () => read("monitor.js") + "\n" + read("detail.js"))
+  .replace("SCRIPT", () => read("topics.js") + "\n" + read("monitor.js") + "\n" + read("detail.js"))
   .replace("WORLD_DATA", () =>
     read("node_modules/world-atlas/countries-50m.json"),
   )

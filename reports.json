@@ -7,7 +7,7 @@
   44.8,
   41.69,
   "Europe",
-  "Protests",
+  "Civil unrest",
   "Developing",
   "Demonstrators gather outside parliament in Tbilisi",
   "Two local reporters describe crowds along Rustaveli Avenue. Their estimates of the crowd size differ.",
@@ -49,7 +49,7 @@
   -58.38,
   -34.6,
   "Americas",
-  "Protests",
+  "Civil unrest",
   "Verified",
   "Transit strike disrupts commuter service across the capital",
   "Rail operators list cancellations on three lines. Reporters at two stations confirmed the disruption.",
@@ -63,11 +63,11 @@
   -9.14,
   38.72,
   "Europe",
-  "Infrastructure",
+  "Cyber",
   "Developing",
-  "Port operators restore cargo systems after outage",
-  "The terminal has resumed processing manifests. Operators have yet to confirm when the backlog will clear.",
-  "Terminal notice|Shipping agent"
+  "Lisbon port investigates suspected ransomware disruption",
+  "The port says its booking system is offline. Investigators have yet to establish the cause.",
+  "Port bulletin|Local dispatch"
  ],
  [
   "ottawa-1710",
@@ -77,11 +77,11 @@
   -75.7,
   45.42,
   "Americas",
-  "Politics",
+  "Intelligence",
   "Verified",
-  "Parliament schedules emergency debate on trade measures",
-  "The parliamentary calendar lists a special sitting. No vote has been scheduled.",
-  "Order paper|Speaker’s announcement"
+  "Ottawa releases declassified records on trade negotiations",
+  "An archive has published previously restricted minutes. The release covers the first round of negotiations.",
+  "Archive catalogue|Committee notice"
  ],
  [
   "manila-1655",
@@ -91,10 +91,10 @@
   120.98,
   14.6,
   "Asia",
-  "Infrastructure",
+  "Disasters",
   "Developing",
-  "Ferry operators suspend departures from Manila",
-  "Two operators have suspended service. The port authority has yet to publish a reopening time.",
+  "Coastal flooding disrupts ferry departures in Manila",
+  "Ferry operators have suspended some departures while crews assess flooding at the terminal.",
   "Operator notice|Passenger advisory"
  ],
  [
@@ -119,11 +119,11 @@
   -99.13,
   19.43,
   "Americas",
-  "Protests",
+  "Violence",
   "Developing",
-  "Students march over proposed education reforms",
-  "Reporters describe separate marches moving toward the city center. Organizers have requested a meeting.",
-  "Local dispatch|Organizer statement"
+  "Police investigate reported shooting in Mexico City",
+  "Officials say investigators are interviewing witnesses. The circumstances remain unclear.",
+  "Municipal bulletin|Local newsroom"
  ],
  [
   "perth-1553",
@@ -175,7 +175,7 @@
   77.21,
   28.61,
   "Asia",
-  "Protests",
+  "Civil unrest",
   "Verified",
   "Farm unions conclude march after meeting with ministers",
   "Union representatives and ministry officials have scheduled another meeting for next week.",

@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const offline = $("snapshot") ? JSON.parse($("snapshot").textContent) : null;
 let data, last;
+const topics=topicPicker(render);
 const choices = JSON.parse(localStorage.getItem("review") || "{}");
 const utc = (t) =>
   new Date(t).toISOString().slice(5, 16).replace("T", " ") + " UTC";
@@ -78,12 +79,11 @@ function link(el, r, prefix = "") {
 function render() {
   if (!data) return;
   const now = offline?.captured ?? Date.now(),
-    mode = $("view").value,
-    topic = $("topic").value;
+    mode = $("view").value;
   const rows = data.reports.filter(
     (r) =>
       r.published >= now - 3600000 * Number($("period").value) &&
-      (!topic || r.topic === topic) &&
+      topics.matches(r.topic) &&
       (r.title + " " + r.source)
         .toLowerCase()
         .includes($("search").value.trim().toLowerCase()) &&
@@ -183,16 +183,13 @@ async function refresh() {
     $("next").textContent = offline || late ? "Last successful check times shown above." : isFinite(next)
       ? "Next scheduled check at " + utc(next).slice(6) + "."
       : "First scan running.";
-    for (const r of data.reports)
-      if (r.topic && ![...$("topic").options].some((o) => o.value === r.topic))
-        $("topic").add(new Option(r.topic, r.topic));
     render();
   } catch {
     $("notice").textContent =
       "Monitor unavailable. Displaying the last successful scan.";
   }
 }
-for (const id of ["period", "topic", "view", "search", "order"])
+for (const id of ["period", "view", "search", "order"])
   $(id).oninput = render;
 refresh();
 if (!offline) setInterval(refresh, 15000);

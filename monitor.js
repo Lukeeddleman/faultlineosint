@@ -38,12 +38,7 @@ const reports = REPORT_DATA.map(
     sources: sources.split("|"),
   }),
 );
-const colors = {
-  Conflict: "#ff5854",
-  Protests: "#f8ad50",
-  Politics: "#8bb6ff",
-  Infrastructure: "#59c9bf",
-};
+const topics=topicPicker(render);
 const statusColors = {
   Verified: "#6ad2ad",
   Developing: "#f0bc76",
@@ -51,7 +46,7 @@ const statusColors = {
 };
 const region = $("#region"),
   period = $("#period"),
-  topic = $("#topic"),
+
   query = $("#query"),
   feed = $("#feed"),
   points = $("#points"),
@@ -293,7 +288,7 @@ canvas.onpointerdown = (e) => {
 canvas.onlostpointercapture = () => (canvas.onpointermove = null);
 new ResizeObserver(draw).observe(canvas);
 document.fonts.ready.then(draw);
-for (const key of ["region", "topic"]) {
+for (const key of ["region"]) {
   for (const v of [...new Set(reports.map((r) => r[key]))].sort())
     $("#" + key).add(new Option(v, v));
   $("#" + key).onchange = () => {
@@ -304,10 +299,7 @@ for (const key of ["region", "topic"]) {
 for (const [t, c] of Object.entries(colors)) {
   const b = document.createElement("button");
   b.innerHTML = '<i style="--color:' + c + '"></i>' + t;
-  b.onclick = () => {
-    topic.value = topic.value === t ? "" : t;
-    topic.onchange();
-  };
+  b.onclick = () => topics.toggle(t);
   $("#legend").append(b);
 }
 function mark(id) {
@@ -342,7 +334,7 @@ function render(keep = false) {
       r.publishedAt >= since &&
       (!onlySaved || bookmarks.has(r.slug)) &&
       (!region.value || r.region === region.value) &&
-      (!topic.value || r.topic === topic.value) &&
+      topics.matches(r.topic) &&
       [r.title, r.city, r.country, r.topic, r.status, r.summary]
         .join(" ")
         .toLowerCase()
@@ -352,8 +344,7 @@ function render(keep = false) {
   $("h1").textContent = onlySaved ? "Saved reports" : "Latest reports";
   $("#monitor").classList.toggle("active", !onlySaved);
   $("#saved").classList.toggle("active", onlySaved);
-  for (const b of $("#legend").children)
-    b.classList.toggle("off", !!topic.value && b.textContent !== topic.value);
+  for(const b of $("#legend").children) { b.classList.toggle("off", !topics.matches(b.textContent)); b.setAttribute("aria-pressed", String(topics.selected.has(b.textContent))); }
   feed.replaceChildren();
   points.replaceChildren();
   for (const r of visible) {
@@ -426,7 +417,8 @@ function render(keep = false) {
 }
 function switchFeed(saved) {
   onlySaved = saved;
-  region.value = topic.value = query.value = "";
+  topics.reset();
+  region.value = query.value = "";
   query.hidden = true;
   document.body.classList.remove("full");
   resetMap();

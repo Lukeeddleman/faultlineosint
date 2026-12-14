@@ -9,13 +9,16 @@ const port = 4317;
 const host = "127.0.0.1";
 const once = process.argv.includes("--once");
 const worker = process.argv.includes("--worker");
+function reviewScript(){
+  return fs.readFileSync(path.join(__dirname,"../topics.js"),"utf8")+"\n"+fs.readFileSync(path.join(__dirname,"review.js"),"utf8");
+}
 function exportReview(snapshot) {
   // Keep the local snapshot out of public/ and Git, even on failed updates.
   const serialized = JSON.stringify({...snapshot, captured:Date.now()}).replaceAll("<","\\u003c");
   const html = fs.readFileSync(path.join(__dirname,"review.html"),"utf8")
     .replace('<script src="/review.js"></script>', () =>
       '<script type="application/json" id="snapshot">'+serialized+'</script><script>'+
-      fs.readFileSync(path.join(__dirname,"review.js"),"utf8")+'</script>');
+      reviewScript()+'</script>');
   const file=path.join(dir,"Fault-Line-Review.html");
   fs.writeFileSync(file+".tmp",html);
   fs.renameSync(file+".tmp",file);
@@ -76,7 +79,7 @@ else
           ? "text/html; charset=utf-8"
           : "text/javascript; charset=utf-8",
       );
-      res.end(fs.readFileSync(path.join(__dirname, file)));
+      res.end(file==="review.js"?reviewScript():fs.readFileSync(path.join(__dirname, file)));
     })
     .listen(port, host, () => {
       console.log("Private review at http://" + host + ":" + port);

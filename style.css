@@ -592,3 +592,20 @@ article button,
     bottom: 15px;
   }
 }
+
+#filters #topic {
+ background:#171c22f5; border:1px solid #363d45; border-radius:7px;
+ font-size:13px; padding:0 10px; height:37px;
+}
+#legend {max-width:calc(100% - 99px); overflow-x:auto; scrollbar-width:thin; scrollbar-color:#505a66 transparent}
+#legend button {flex:none; white-space:nowrap}
+#legend button[aria-pressed=true]{color:white;font-weight:600}
+#filters{z-index:5}
+@media(max-width:800px){
+ #filters #topic {height:31px;font-size:11px;padding:0 5px;gap:4px}
+ #legend{max-width:calc(100% - 64px);scrollbar-width:none}
+}
+@media(min-width:801px) and (max-width:980px){
+ #filters{max-width:calc(100% - 90px)}
+ #filters select{min-width:0;padding:0 3px}
+}

@@ -28,10 +28,15 @@ const feeds = [
     "https://news.un.org/feed/subscribe/en/news/all/rss.xml",
     "news.un.org",
   ],
+  ["BleepingComputer","https://www.bleepingcomputer.com/feed/","bleepingcomputer.com"],
+  ["The Hacker News","https://feeds.feedburner.com/TheHackersNews","thehackernews.com"],
+  ["SecurityWeek","https://www.securityweek.com/feed/","securityweek.com"],
 ];
 const rules = [
+  ["Cyber",/\b(cyber[ -]?(attacks?|incidents?|espionage|crime|intrusions?)|ransomware|ddos|distributed denial.of.service|(?:data|security|network) breach(?:es)?|data leaks?|stolen (?:customer )?data|hackers?|hacked|malware|phishing|spyware|botnets?)\b/i],
+  ["Intelligence",/\b(declassif(?:ied|ication)|whistleblowers?|leaked (?:files|documents?|memos?|records?|reports?)|intelligence (?:disclosures?|leaks?|reports?|agenc(?:y|ies))|espionage|classified (?:files|documents?|information)|spy ring)\b/i],
   [
-    "Protests",
+    "Civil unrest",
     /\b(protests?|protesters?|protesting|demonstrat(?:ors?|ions?)|riots?|unrest|uprising|general strike|crackdown|mass march)\b/i,
   ],
   [
@@ -40,7 +45,7 @@ const rules = [
   ],
   [
     "Infrastructure",
-    /\b(cyber[ -]?attacks?|ransomware|blackouts?|power (?:grid|outages?)|internet shutdown|major outage|pipeline explosion)\b/i,
+    /\b(blackouts?|power (?:grid|outages?)|internet shutdown|major outage|pipeline explosion)\b/i,
   ],
   [
     "Conflict",
