@@ -15,11 +15,9 @@ if not exist "node_modules\fast-xml-parser" (
     exit /b 1
   )
 )
-node -e "fetch('http://127.0.0.1:4317/data').then(r=>r.json()).then(d=>process.exit(Array.isArray(d.feeds)?0:1)).catch(()=>process.exit(1))"
-if not errorlevel 1 (
-  start "" "http://127.0.0.1:4317/"
-  exit /b 0
+node engine/background.cjs start
+if errorlevel 1 (
+  pause
+  exit /b 1
 )
-echo Keep this window open to keep the monitor running. Press Ctrl+C to stop.
-node engine/server.cjs --open
-if errorlevel 1 pause
+if /i not "%~1"=="--quiet" start "" "http://127.0.0.1:4317/"

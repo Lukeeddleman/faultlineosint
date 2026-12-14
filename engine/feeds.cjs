@@ -129,7 +129,7 @@ function parse(xml, feed, now = Date.now()) {
   return {
     rows,
     total: items.length,
-    ttl: Math.min(1440, Math.max(5, Number(channel.ttl) || 5)),
+    ttl: Math.max(1, Math.ceil(Number(channel.ttl) || 5)),
   };
 }
 async function fetchFeed(feed, previous) {
@@ -151,8 +151,10 @@ async function fetchFeed(feed, previous) {
     if ((size += part.length) > 3000000) throw Error("Feed too large");
     parts.push(part);
   }
+  const parsed=parse(Buffer.concat(parts).toString(), feed);
+  const maxAge=Number(res.headers.get("cache-control")?.match(/\bmax-age=(\d+)/i)?.[1] || 0);
   return {
-    ...parse(Buffer.concat(parts).toString(), feed),
+    ...parsed, ttl: Math.max(parsed.ttl,Math.ceil(maxAge/60)),
     etag: res.headers.get("etag"),
     modified: res.headers.get("last-modified"),
   };

@@ -166,6 +166,16 @@ async function refresh() {
     }
     last = raw;
     data = current;
+    const {handle,recent}=data.publishing||{recent:[]};
+    $("publisher").textContent=offline?"X archive":handle?"X enabled @"+handle:"X preview only";
+    $("policy").textContent=offline?"Saved records":handle?"Run Pause-X.cmd to suspend new posts.":"No posts will be sent. Preview includes the last 24 hours on first run.";
+    $("outbox").replaceChildren();
+    for(const entry of recent){
+      const item=add($("outbox"),"details","");
+      add(item,"summary",entry.status+" · "+utc(entry.created));
+      add(item,"p",entry.text);
+      if(entry.xid) add(item,"a","View on X").href="https://x.com/i/status/"+entry.xid;
+    }
     const healthy = data.feeds.filter((f) => f.success && !f.error).length;
     $("health").textContent =
       healthy + " / " + data.feeds.length + " last checks successful";

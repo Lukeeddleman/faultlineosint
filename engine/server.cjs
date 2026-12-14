@@ -26,6 +26,7 @@ function exportReview(snapshot) {
 async function poll() {
   try {
     await store.scan();
+    if(worker) await store.publish();
     exportReview(store.snapshot());
   } catch(error) {
     console.error("Scan failed:",error.message);
@@ -47,8 +48,18 @@ async function poll() {
     return;
   }
   const next = Math.min(...feeds.map((f) => f.next));
-  setTimeout(poll, Math.max(5000, next - Date.now() + 100));
+  setTimeout(poll, Math.min(60000,Math.max(5000, next - Date.now() + 100)));
 }
+// Refresh the public cache independently. Never send the private database.
+async function refreshSite(){
+  try{
+    const response=await fetch("https://www.faultlineosint.org/api/reports",
+      {redirect:"error",signal:AbortSignal.timeout(25000)});
+    if(!response.ok || !(await response.json()).healthy) throw Error("No healthy sources");
+  }catch{console.error("Website refresh unavailable")}
+  setTimeout(refreshSite,300000);
+}
+if(worker) refreshSite();
 if (once || worker) poll();
 else
   http
@@ -88,6 +99,16 @@ else
         require("node:child_process").execFile("explorer.exe",["http://127.0.0.1:4317/"],{windowsHide:true});
       }
       if(process.argv.includes("--dashboard")) return;
+      if (process.argv.includes("--background")) {
+        const stop = path.join(dir, "stop.request");
+        setInterval(() => {
+          if (!fs.existsSync(stop)) return;
+          fs.unlinkSync(stop);
+          store.close();
+          // The collector exits on IPC disconnect.
+          process.exit(0);
+        }, 1000).unref();
+      }
       function startCollector() {
         const child = require("node:child_process").fork(__filename,["--worker"],{windowsHide:true});
         child.on("error",error=>console.error("Collector:",error.message));

@@ -1,11 +1,14 @@
 const { DatabaseSync } = require("node:sqlite");
 const { feeds, fetchFeed, classify } = require("./feeds.cjs");
 const minute = 60000;
+const publisher=require("./publisher.cjs");
+const x=require("./x.cjs");
 function createStore(path) {
   const db = new DatabaseSync(path);
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
  CREATE TABLE IF NOT EXISTS reports(id TEXT PRIMARY KEY, title TEXT, url TEXT UNIQUE, source TEXT, topic TEXT, published INTEGER, seen INTEGER, changed INTEGER);
  CREATE TABLE IF NOT EXISTS sources(name TEXT PRIMARY KEY, state TEXT);`);
+  publisher.init(db);
   const updateTopic = db.prepare("UPDATE reports SET topic=? WHERE id=?");
   for (const r of db.prepare("SELECT id,title,topic FROM reports").all()) {
     const topic = classify(r.title);
@@ -89,6 +92,7 @@ function createStore(path) {
   function snapshot() {
     const all = states();
     return {
+      publishing:{handle:x.mode()?.handle||null, recent:publisher.recent(db)},
       feeds: feeds.map(([name]) => ({
         name,
         ...all[name],
@@ -102,6 +106,6 @@ function createStore(path) {
         .all(Date.now() - 48 * 60 * minute),
     };
   }
-  return { scan, record, snapshot, close: () => db.close() };
+  return { scan, record, snapshot, publish:()=>publisher.publish(db,snapshot().reports), close: () => db.close() };
 }
 module.exports = { createStore };
