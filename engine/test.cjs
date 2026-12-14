@@ -118,3 +118,23 @@ test("conditional requests use the previous publisher validators", async (t) => 
     etag: '"previous"', modified: "Sun, 13 Dec 2026 00:00:00 GMT",
   }), null);
 });
+
+const {groupCoverage}=require("../coverage.js");
+test("one earthquake with changing figures and multiple articles per outlet",()=>{
+ const articles=[
+  ["NPR","Earthquake in China kills at least 61"],
+  ["Al Jazeera","Earthquake in northwest China kills at least 39"],
+  ["Al Jazeera","Death toll rises after earthquake hits northwest China"],
+  ["France 24","5.4 magnitude earthquake in northwestern China"]
+ ].map(([source,title],i)=>({country:"China",topic:"Disasters",source,title,publishedAt:now-i*3600000}));
+ const events=groupCoverage(articles);
+ assert.equal(events.length,1);
+ assert.equal(events[0].sourceCount,3);
+ assert.deepEqual(events[0].coverage,articles);
+});
+test("different places, magnitudes and later events remain separate",()=>{
+ const quake={source:"BBC World",topic:"Disasters",country:"China",title:"5.4 magnitude earthquake in northwest China",publishedAt:now};
+ for(const update of [{title:"Earthquake in southern China"},{title:"Magnitude 7.0 earthquake in northwest China"},{country:"Japan"},{publishedAt:now-86400000},{title:"Second earthquake in northwest China"}]){
+   assert.equal(groupCoverage([quake,{...quake,...update}]).length,2);
+ }
+});

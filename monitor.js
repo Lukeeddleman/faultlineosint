@@ -5,7 +5,8 @@ const stamp = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC", day: "numeric", month: "short",
   hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
-let reports=[];
+let articles=[], reports=[];
+const expandedCoverage=new Set();
 const topics=topicPicker(render);
 const region = $("#region"),
   period = $("#period"),
@@ -271,9 +272,10 @@ function mark(id) {
     .querySelectorAll("[data-id]")
     .forEach((el) => el.classList.toggle("hot", +el.dataset.id === id));
 }
+function isSaved(r) {return r.coverage.some(x=>bookmarks.has(x.slug))}
 function toggle(r) {
-  if (bookmarks.has(r.slug)) bookmarks.delete(r.slug);
-  else bookmarks.add(r.slug);
+  const saved=isSaved(r);
+  for(const x of r.coverage) saved ? bookmarks.delete(x.slug) : bookmarks.add(x.slug);
   try {
     localStorage.setItem("faultline-saved-v1", JSON.stringify([...bookmarks]));
   } catch {}
@@ -295,16 +297,16 @@ function render(keep = false) {
   visible = reports.filter(
     (r) =>
       r.publishedAt >= since &&
-      (!onlySaved || bookmarks.has(r.slug)) &&
+      (!onlySaved || isSaved(r)) &&
       (!region.value || r.region === region.value) &&
       topics.matches(r.topic) &&
-      [r.title, r.city, r.country, r.topic, r.source]
+      [r.city,r.country,r.topic,...r.coverage.flatMap(a=>[a.title,a.source,sourceName(a.source)])]
         .join(" ")
         .toLowerCase()
         .includes(query.value.trim().toLowerCase()),
   );
   $("#count").textContent = visible.length;
-  $("h1").textContent = onlySaved ? "Saved reports" : "Latest reports";
+  $("h1").textContent = onlySaved ? "Saved events" : "Latest events";
   $("#monitor").classList.toggle("active", !onlySaved);
   $("#saved").classList.toggle("active", onlySaved);
   for(const b of $("#legend").children) { b.classList.toggle("off", !topics.matches(b.textContent)); b.setAttribute("aria-pressed", String(topics.selected.has(b.textContent))); }
@@ -313,7 +315,7 @@ function render(keep = false) {
   for (const r of visible) {
     const pin = document.createElement("button"),
       row = document.createElement("div"),
-      saved = bookmarks.has(r.slug);
+      saved = isSaved(r);
     pin.className = "pin";
     row.className = "row";
     for (const el of [pin, row]) {
@@ -342,11 +344,12 @@ function render(keep = false) {
     row.querySelector("svg").setAttribute("fill",saved?"currentColor":"none");
     row.firstChild.onclick = () => openReport(r);
     row.lastChild.onclick = () => toggle(r);
+    if(r.coverage.length>1) attachCoverage(row,r);
     if(r.country) points.append(pin);
     feed.append(row);
   }
   const mapped=visible.filter(r=>r.country).length;
-  $("#scope").textContent=mapped+" of "+visible.length+" mapped by country · Publisher headlines";
+  $("#scope").textContent=mapped+" of "+visible.length+" events mapped by country";
   if (!visible.length) {
     feed.innerHTML =
       '<div class="empty">' +
@@ -395,11 +398,15 @@ function openReport(r) {
   $("article b").textContent=r.source+" · "+stamp.format(r.publishedAt)+" UTC";
   $("article p").textContent=r.topic+" · "+(r.country?"Country reference: "+r.country+". ":"")+"Fault Line has not independently verified this report.";
   $("article a").href=r.url;
-  $("#remember").textContent=bookmarks.has(r.slug)?"Remove from saved":"Save report";
+  if(r.coverage.length>1){
+    $("article .demo").textContent=sourceCount(r);
+    $("article a").replaceWith(coverageList(r));
+  }
+  $("#remember").textContent=isSaved(r)?"Remove from saved":"Save report";
   $("#locate").hidden=!r.country;
   $("#locate").onclick = () => {
     modal.close();
-    r=reports.find(item=>item.slug===r.slug)||r;
+    r=reports.find(item=>item.coverage.some(a=>a.slug===r.slug))||r;
     if (!visible.includes(r)) {
       if (r.publishedAt < cutoff()) period.value = "";
       switchFeed(false);
@@ -425,7 +432,7 @@ function openReport(r) {
   };
 }
 $("#about").onclick = $("#freshness").onclick = () => {
- show('<h2>Fault Line</h2><p id="health"></p><p>We filter public RSS headlines by topic. Each headline links to its publisher. Fault Line has not independently verified these reports. Multiple links may cover the same event.</p><p>Markers show countries mentioned in headlines, not exact incident locations. Ambiguous reports stay in the feed. Time filters use publication dates. History depends on available feeds and this browser’s saved data.</p><p>MapLibre and OpenFreeMap use OpenStreetMap data. The offline map uses Natural Earth. Country data from <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">World Countries (ODbL)</a>.</p>');
+ show('<h2>Fault Line</h2><p id="health"></p><p>We filter public RSS headlines by topic. Each headline links to its publisher. Fault Line has not independently verified these reports. Similar headlines are grouped automatically by topic, location, wording and publication time. Open an event to compare sources. Counts reflect publishers, not independent confirmation.</p><p>Markers show countries mentioned in headlines, not exact incident locations. Ambiguous reports stay in the feed. Time filters use publication dates. History depends on available feeds and this browser’s saved data.</p><p>MapLibre and OpenFreeMap use OpenStreetMap data. The offline map uses Natural Earth. Country data from <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">World Countries (ODbL)</a>.</p>');
  $("#health").textContent=$("#freshness").title;
 };
 $("#close").onclick = () => modal.close();
@@ -437,12 +444,63 @@ modal.onclose = () => {
     history.replaceState(null, "", location.href.split("#")[0]);
 };
 function route() {
-  const r = reports.find((x) => "#report/" + x.slug === location.hash);
+  const r = reports.find(x=>x.coverage.some(a=>"#report/"+a.slug===location.hash));
   if (r) openReport(r);
   else modal.close();
 }
 window.onhashchange = route;
 
+function sourceCount(event){
+ return event.sourceCount+(event.sourceCount===1?" source":" sources");
+}
+function coverageList(event){
+ const list=document.createElement("div");
+ list.className="coverage";
+ const outlets=new Map();
+ for(const item of event.coverage){
+   const name=sourceName(item.source);
+   if(!outlets.has(name)){
+     const group=document.createElement("section");
+     const label=document.createElement("b");
+     label.textContent=name;
+     group.append(label);list.append(group);
+     outlets.set(name,group);
+   }
+   const link=document.createElement("a");
+   link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";
+   const date=document.createElement("span");
+   date.textContent=stamp.format(item.publishedAt)+" UTC ↗";
+   link.append(item.title,date);
+   outlets.get(name).append(link);
+ }
+ return list;
+}
+function attachCoverage(row,event){
+ const button=row.querySelector(".open");
+ const list=coverageList(event);
+ list.id="coverage-"+event.id;
+ button.setAttribute("aria-controls",list.id);
+ const chip=document.createElement("span");
+ chip.className="sourceCount";
+ chip.textContent=sourceCount(event);
+ button.querySelector(".sub").append(chip);
+ const details=document.createElement("button");
+ details.className="eventDetails";
+ details.textContent="Event details";
+ details.onclick=()=>openReport(event);
+ list.append(details);
+ row.append(list);
+ function expand(open){
+   button.setAttribute("aria-expanded",String(open));
+   list.hidden=!open;
+   for(const a of event.coverage) open ? expandedCoverage.add(a.slug) : expandedCoverage.delete(a.slug);
+ }
+ expand(event.coverage.some(a=>expandedCoverage.has(a.slug)));
+ button.onclick=()=>expand(list.hidden);
+ row.addEventListener("keydown",e=>{
+   if(e.key==="Escape"&&!list.hidden){expand(false);button.focus()}
+ });
+}
 function showCountry(members){
  show("<h2></h2><p>Reports mentioning this country</p>");
  $("article h2").textContent=members[0].country;
@@ -457,7 +515,7 @@ function showCountry(members){
 const historyKey="faultline-public-v1";
 let lastSuccess=0,fetching=false;
 function mergeReports(batch){
- const byId=new Map(reports.map(r=>[r.slug,r]));
+ const byId=new Map(articles.map(r=>[r.slug,r]));
  for(const r of batch){
   if(!r || !/^[a-f0-9]{64}$/.test(r.slug) || !Object.hasOwn(colors,r.topic) ||
     typeof r.title!=="string" || typeof r.source!=="string" ||
@@ -466,9 +524,10 @@ function mergeReports(batch){
     (r.country && (!Number.isFinite(r.lat)||!Number.isFinite(r.lon)))) continue;
   byId.set(r.slug,r);
  }
- reports=[...byId.values()].filter(r=>r.publishedAt>=Date.now()-45*86400000)
+ articles=[...byId.values()].filter(r=>r.publishedAt>=Date.now()-45*86400000)
   .sort((a,b)=>b.publishedAt-a.publishedAt).slice(0,3000)
-  .map((r,id)=>({...r,id,city:r.country||""}));
+  .map(r=>({...r,city:r.country||""}));
+ reports=groupCoverage(articles);
 }
 function indicate(label,description){
  const badge=$("#freshness");
@@ -489,7 +548,7 @@ async function updateNews(){
    lastSuccess=d.checked;
    const stale=Date.now()-lastSuccess>20*60000;
    indicate(stale?"Cached":d.healthy===d.total?"Live":"Partial",d.healthy+" of "+d.total+" feeds responding.");
-   try{localStorage.setItem(historyKey,JSON.stringify({checked:lastSuccess,reports}))}catch{}
+   try{localStorage.setItem(historyKey,JSON.stringify({checked:lastSuccess,reports:articles}))}catch{}
    render(true);
    if(pending) route();
  }catch{indicate("Cached","Feed refresh unavailable. Showing saved headlines.")}

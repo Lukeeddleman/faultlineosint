@@ -614,3 +614,16 @@ article button,
 article a {color:#a4cdfd}
 .publisher {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:420px){.stamp{font-size:11px}.meta{gap:5px}}
+.sourceCount{margin-left:auto;display:inline-flex;align-items:center;gap:9px;color:#e2e7eb;white-space:nowrap;font-weight:550}
+.sourceCount::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 2px 0 0}
+.open[aria-expanded=true] .sourceCount::after{transform:rotate(225deg);margin-top:3px}
+.coverage{padding:0 23px 16px}
+article .coverage{padding:0}
+.coverage section{height:auto;background:transparent;border-top:1px solid #333d46;padding:12px 0;overflow:visible}
+.coverage b{font-size:13px;font-weight:650;color:#efefe9}
+.coverage a{display:block;font-size:13px;color:#c8d5e3;line-height:1.45;text-decoration:none;margin-top:6px}
+.coverage a:hover{text-decoration:underline;color:white}
+.coverage a span{display:block;color:#96a7b6;font-size:11px;margin-top:4px}
+.coverage a+a{margin-top:12px}
+.eventDetails{color:#cbd8e3;font-weight:550;font-size:12px;padding:6px 0}
+.sub{flex-wrap:wrap}
