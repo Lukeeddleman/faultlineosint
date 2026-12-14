@@ -1,4 +1,5 @@
 const $ = (id) => document.getElementById(id);
+const offline = $("snapshot") ? JSON.parse($("snapshot").textContent) : null;
 let data, last;
 const choices = JSON.parse(localStorage.getItem("review") || "{}");
 const utc = (t) =>
@@ -76,7 +77,7 @@ function link(el, r, prefix = "") {
 }
 function render() {
   if (!data) return;
-  const now = Date.now(),
+  const now = offline?.captured ?? Date.now(),
     mode = $("view").value,
     topic = $("topic").value;
   const rows = data.reports.filter(
@@ -144,10 +145,13 @@ function render() {
 }
 async function refresh() {
   try {
-    const response = await fetch("/data");
-    if (!response.ok) throw Error();
-    const raw = await response.text();
-    $("notice").textContent = "";
+    const response = offline ? null : await fetch("/data");
+    if (!offline && !response.ok) throw Error();
+    const raw = offline ? $("snapshot").textContent : await response.text();
+    const current = JSON.parse(raw);
+    const late = current.feeds.some(f=>f.next && f.next + 60000 < Date.now());
+    $("notice").textContent = offline ? "Offline snapshot · "+new Date(offline.captured).toISOString().slice(0,16).replace("T"," ")+" UTC · No live updates" :
+      late ? "Feed checks overdue. Showing saved headlines." : "";
     if (last === raw) {
       if (
         data.reports.some(
@@ -161,10 +165,10 @@ async function refresh() {
       return;
     }
     last = raw;
-    data = JSON.parse(raw);
+    data = current;
     const healthy = data.feeds.filter((f) => f.success && !f.error).length;
     $("health").textContent =
-      healthy + " / " + data.feeds.length + " feeds responding";
+      healthy + " / " + data.feeds.length + " last checks successful";
     $("sources").replaceChildren();
     for (const f of data.feeds) {
       const line = add($("sources"), "div", f.name, "source");
@@ -176,7 +180,7 @@ async function refresh() {
       );
     }
     const next = Math.min(...data.feeds.map((f) => f.next || Infinity));
-    $("next").textContent = isFinite(next)
+    $("next").textContent = offline || late ? "Last successful check times shown above." : isFinite(next)
       ? "Next scheduled check at " + utc(next).slice(6) + "."
       : "First scan running.";
     for (const r of data.reports)
@@ -191,4 +195,4 @@ async function refresh() {
 for (const id of ["period", "topic", "view", "search", "order"])
   $(id).oninput = render;
 refresh();
-setInterval(refresh, 15000);
+if (!offline) setInterval(refresh, 15000);

@@ -7,8 +7,29 @@ fs.mkdirSync(dir, { recursive: true });
 const store = createStore(path.join(dir, "reports.db"));
 const port = 4317;
 const host = "127.0.0.1";
+const once = process.argv.includes("--once");
+const worker = process.argv.includes("--worker");
+function exportReview(snapshot) {
+  // Keep the local snapshot out of public/ and Git, even on failed updates.
+  const serialized = JSON.stringify({...snapshot, captured:Date.now()}).replaceAll("<","\\u003c");
+  const html = fs.readFileSync(path.join(__dirname,"review.html"),"utf8")
+    .replace('<script src="/review.js"></script>', () =>
+      '<script type="application/json" id="snapshot">'+serialized+'</script><script>'+
+      fs.readFileSync(path.join(__dirname,"review.js"),"utf8")+'</script>');
+  const file=path.join(dir,"Fault-Line-Review.html");
+  fs.writeFileSync(file+".tmp",html);
+  fs.renameSync(file+".tmp",file);
+}
 async function poll() {
-  await store.scan();
+  try {
+    await store.scan();
+    exportReview(store.snapshot());
+  } catch(error) {
+    console.error("Scan failed:",error.message);
+    if(once){store.close();process.exitCode=1;return;}
+    setTimeout(poll,60000);
+    return;
+  }
   const { reports, feeds } = store.snapshot();
   const failures = feeds.filter((f) => f.error);
   console.log(new Date().toISOString(), {
@@ -17,7 +38,7 @@ async function poll() {
     unique: reports.length,
     flagged: reports.filter((r) => r.topic).length,
   });
-  if (process.argv.includes("--once")) {
+  if (once) {
     store.close();
     if (failures.length === feeds.length) process.exitCode = 1;
     return;
@@ -25,7 +46,7 @@ async function poll() {
   const next = Math.min(...feeds.map((f) => f.next));
   setTimeout(poll, Math.max(5000, next - Date.now() + 100));
 }
-if (process.argv.includes("--once")) poll();
+if (once || worker) poll();
 else
   http
     .createServer((req, res) => {
@@ -36,7 +57,7 @@ else
       );
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("Referrer-Policy", "no-referrer");
-      if (req.headers.host !== host + ":" + port || req.method !== "GET") {
+      if (![host + ":" + port,"localhost:"+port].includes(req.headers.host) || req.method !== "GET") {
         res.writeHead(403);
         return res.end();
       }
@@ -59,5 +80,16 @@ else
     })
     .listen(port, host, () => {
       console.log("Private review at http://" + host + ":" + port);
-      poll();
+      try { exportReview(store.snapshot()); } catch(e) { console.warn(e.message); }
+      if(process.argv.includes("--open") && process.platform==="win32") {
+        require("node:child_process").execFile("explorer.exe",["http://127.0.0.1:4317/"],{windowsHide:true});
+      }
+      if(process.argv.includes("--dashboard")) return;
+      function startCollector() {
+        const child = require("node:child_process").fork(__filename,["--worker"],{windowsHide:true});
+        child.on("error",error=>console.error("Collector:",error.message));
+        child.once("close",()=>setTimeout(startCollector,60000));
+      }
+      startCollector();
     });
+if(worker && process.send) process.once("disconnect",()=>process.exit());

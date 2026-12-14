@@ -8,6 +8,8 @@ Use Node 22 or newer. Run `npm ci` and `npm run build`, then open `public/index.
 
 ## Local feed monitor
 
+On Windows, double-click `Start-Fault-Line.cmd` in the repository and keep its terminal open. The server supervises a separate collector. The last local review is also saved in `.faultline/Fault-Line-Review.html` for offline viewing. It contains private headlines and must stay out of public hosting.
+
 Use Node 24 and run `npm ci` once. Run `npm run monitor` and open http://127.0.0.1:4317 on the same machine. Leave the process running for automatic checks. Stop with Ctrl+C, then restart with the same command. It is not a Windows service. Run `npm run scan` for one check of due feeds or `npm test` for offline tests.
 
 The monitor reads eight English-language RSS feeds from six publishers. It checks every five minutes or the feed TTL, whichever is longer, with conditional requests and backoff after failures. It ingests the most recent 48 hours of available headlines, stores link metadata for 30 days in local SQLite under .faultline, and shows up to 3,000 links in the most recent 48 hours. Detected times include the first import and do not measure event time. Publisher dates may change on revisions. Save and dismiss decisions live in browser storage.
