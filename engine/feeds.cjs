@@ -32,7 +32,7 @@ const feeds = [
   ["The Hacker News","https://feeds.feedburner.com/TheHackersNews","thehackernews.com"],
   ["SecurityWeek","https://www.securityweek.com/feed/","securityweek.com"],
 ];
-// Additional sources stay on the private desk until separately cleared for public display.
+// The core monitor collects these 16 feeds. The regional worker collects the rest.
 const deskFeeds=[...feeds,
   ["USGS","https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson","earthquake.usgs.gov"],
   ["GDACS","https://www.gdacs.org/xml/rss.xml","gdacs.org"],
@@ -121,6 +121,7 @@ function parse(xml, feed, now = Date.now()) {
       continue;
     const title = item.title
       .replace(/<[^>]*>/g, "")
+      .replace(/&#(821[126789]|822[01]);/g,(_,n)=>String.fromCharCode(Number(n)))
       .replace(/\s+/g, " ")
       .trim();
     const published = Date.parse(item.pubDate);

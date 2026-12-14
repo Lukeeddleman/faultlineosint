@@ -1,6 +1,6 @@
 const {resolvePlace}=require("./places.cjs");
 const countries=require("world-countries");
-const { feeds,fetchFeed }=require("./feeds.cjs");
+const { publishingFeeds:feeds,fetchFeed }=require("./feeds.cjs");
 const aliases = { KWT:["Kuwaiti"],JPN:["Japanese"],IRN:["Iranian"],ISR:["Israeli"],SAU:["Saudi"], USA:["US","USA","U.S.","Milwaukee","NYC","Indiana","Washington DC","New York City"],GBR:["UK","U.K."],PSE:["Gaza","West Bank"],CZE:["Czech Republic"],TUR:["Turkey","Türkiye"],KOR:["Seoul"],PRK:["Pyongyang"],COD:["DR Congo","DRC"],IND:["New Delhi","Indian"],UKR:["Kyiv"],AUS:["Sydney"],NOR:["Oslo"],SDN:["Khartoum"] };
 const patterns=[];
 for(const c of countries){
@@ -43,7 +43,9 @@ async function collect(){
   }catch{return null}
  })).then(results=>{
    const ok=results.filter(Boolean);
-   return {checked:Date.now(),healthy:ok.length,total:feeds.length,reports:project(ok.flatMap(r=>r.rows))};
+   const checked=Date.now();
+   const rows=ok.flatMap(r=>r.rows).filter(r=>r.published>=checked-48*3600000);
+   return {checked,healthy:ok.length,total:feeds.length,reports:project(rows)};
  }).finally(()=>{pending=null});
  return pending;
 }

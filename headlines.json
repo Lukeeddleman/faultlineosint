@@ -1,39 +1,550 @@
 {
-  "checked": 1797231911923,
+  "checked": 1797291446885,
   "reports": [
     {
-      "slug": "c41e6d4ebe089e2f3bd14d521df07becb7a537b7dbe7682ab92b318754b4772e",
-      "title": "Earthquake in China kills at least 61 as rescuers search in freezing temperatures",
-      "source": "NPR",
-      "publishedAt": 1797230784000,
-      "topic": "Disasters",
-      "url": "https://www.npr.org/2026/12/14/nx-s1-6077987/earthquake-northwest-china",
-      "country": "China",
-      "region": "Asia"
-    },
-    {
-      "slug": "bc48d3c8c07235ab4688e21db83ebdc3e8ff7c8584baa424a31b2bd5d4b1b4c1",
-      "title": "🔴 More than 60 people dead in 5.4 magnitude earthquake in northwestern China",
-      "source": "France 24",
-      "publishedAt": 1797228921000,
-      "topic": "Disasters",
-      "url": "https://www.france24.com/en/asia-pacific/20261214-39-dead-powerful-earthquake-north-western-china",
-      "country": "China",
-      "region": "Asia"
-    },
-    {
-      "slug": "36e69321e2225d4643734a3a642bb44814adef53d3b90fb8dea0993523279680",
-      "title": "Iran claims drone attack on Kuwaiti airbase",
-      "source": "Al Jazeera",
-      "publishedAt": 1797226532000,
+      "slug": "ffde7d023f8fd4aba9b263c322803e6d119ffd3f8ff27d1bd03c4b8b51169204",
+      "title": "G20 summit exposes divisions among world leaders on everything from Russia's war to global economy",
+      "source": "The Kyiv Independent",
+      "publishedAt": 1797290841000,
       "topic": "Conflict",
-      "url": "https://www.aljazeera.com/news/2026/12/14/iran-claims-drone-attack-on-kuwaiti-airbase?traffic_source=rss"
+      "url": "https://kyivindependent.com/g20-summit-exposes-divisions-among-world-leaders-on-everything-from-russias-war-to-global-economy/",
+      "country": "Russia",
+      "region": "Europe"
+    },
+    {
+      "slug": "2d0c3a295060528f5b8811a98f17779e7c6527edfab4ab7eb6d1aebc0e532190",
+      "title": "Ukraine War News Today - Top Stories and Breaking Updates from Kyiv Post",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797289200000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/thread/92966",
+      "country": "Ukraine",
+      "region": "Europe"
+    },
+    {
+      "slug": "05f9e05a14afbd372ead4aa67a4cebf3bb6408e81001b7a2f59698f97c202c9d",
+      "title": "G20 live updates: Trump says ‘it takes two to tango’ on ending Russia-Ukraine war as Zelenskyy thanks Kyiv’s allies",
+      "source": "Guardian World",
+      "publishedAt": 1797288984000,
+      "topic": "Conflict",
+      "url": "https://www.theguardian.com/world/live/2026/dec/14/g20-donald-trump-putin-zelenskyy-ukraine-burnham-economy-ai-latest-news-updates"
+    },
+    {
+      "slug": "e0bd0be78c937ccee8b3fdf621d510a4c2757b29551cae1ff0b33998852b80a8",
+      "title": "Hacking of Woolworths and other businesses in Australia – your cyber-attack questions answered",
+      "source": "Guardian World",
+      "publishedAt": 1797288764000,
+      "topic": "Cyber",
+      "url": "https://www.theguardian.com/community/live/2026/dec/15/cyber-attack-australia-woolworths-hack-aus-post-bank-data-breach-ai-your-questions-answered",
+      "country": "Australia",
+      "region": "Oceania"
+    },
+    {
+      "slug": "b39a83b563b39d554d6d5f59abec14d580d08140280505320ea458e99d589537",
+      "title": "Two people dead after hostage standoff and police shooting in San Francisco",
+      "source": "Guardian World",
+      "publishedAt": 1797288010000,
+      "topic": "Conflict",
+      "url": "https://www.theguardian.com/us-news/2026/dec/14/san-francisco-hostage-shooting",
+      "country": "United States",
+      "region": "Americas",
+      "city": "San Francisco",
+      "division": "California",
+      "lat": 37.77493,
+      "lon": -122.41942,
+      "precision": "city"
+    },
+    {
+      "slug": "eba1eadfbea136a1660907063f294e2b82cd0155f46e9eb5782a9aa05eff5b6f",
+      "title": "IDF says air force bombed Hezbollah sites in east Lebanon, including missile factory",
+      "source": "Times of Israel",
+      "publishedAt": 1797287443000,
+      "topic": "Conflict",
+      "url": "https://www.timesofisrael.com/idf-says-air-force-bombed-hezbollah-sites-in-east-lebanon-including-missile-factory/",
+      "country": "Lebanon",
+      "region": "Asia"
+    },
+    {
+      "slug": "c4e38a9192c33fd084c45910bcff99d67b3760a76bab3dd964321bc2437c23c5",
+      "title": "Teenager pleads not guilty to murder of chef in New York subway attack",
+      "source": "BBC World",
+      "publishedAt": 1797287115000,
+      "topic": "Violence",
+      "url": "https://www.bbc.co.uk/news/articles/cjlyd4pxkg47o",
+      "country": "United States",
+      "region": "Americas",
+      "division": "New York",
+      "precision": "region",
+      "lat": 41.78531304047381,
+      "lon": -74.72686242843042
+    },
+    {
+      "slug": "a2a885e7801f4ebacda29b29ccd148f34739cad5bee8e11bbae29a1d2fe43849",
+      "title": "Kast marks a year since election with 22% approval and Chile in technical recession",
+      "source": "MercoPress",
+      "publishedAt": 1797286680000,
+      "topic": "Politics",
+      "url": "https://en.mercopress.com/2026/12/14/kast-marks-a-year-since-election-with-22-approval-and-chile-in-technical-recession",
+      "country": "Chile",
+      "region": "Americas"
+    },
+    {
+      "slug": "0fb31432f4994f7fba55f8457a5de075f4fb25cf5b133e12c983aad6c9a66a37",
+      "title": "Putin tells G20 the war in Ukraine is 'not an illegal invasion'",
+      "source": "MercoPress",
+      "publishedAt": 1797286200000,
+      "topic": "Conflict",
+      "url": "https://en.mercopress.com/2026/12/14/putin-tells-g20-the-war-in-ukraine-is-not-an-illegal-invasion",
+      "country": "Ukraine",
+      "region": "Europe"
+    },
+    {
+      "slug": "b9b5ae5da7aee7c87b4badf29945c2d5339bd122ea431b90d2939480911a5713",
+      "title": "Hackers poison Popup Maker plugin feed to backdoor WordPress websites",
+      "source": "BleepingComputer",
+      "publishedAt": 1797285414000,
+      "topic": "Cyber",
+      "url": "https://www.bleepingcomputer.com/news/security/hackers-poison-popup-maker-plugin-feed-to-backdoor-wordpress-websites/"
+    },
+    {
+      "slug": "307a325a397519a9f7ca9920c8eab8f0a4a11c84362e241d853b89398c7e95f0",
+      "title": "EU parliament sanctions French lawmaker who threw Israeli flag on floor at Oct. 7 event",
+      "source": "Times of Israel",
+      "publishedAt": 1797283914000,
+      "topic": "Politics",
+      "url": "https://www.timesofisrael.com/eu-parliament-sanctions-french-lawmaker-who-threw-israeli-flag-on-floor-at-oct-7-event/",
+      "country": "Israel",
+      "region": "Asia"
+    },
+    {
+      "slug": "0646b92207dd20a6cce0c1f41ffab4315ec007810fa9b78770cabf8641e5ac8f",
+      "title": "‘It needs to end now’: Albanese joins chorus of G20 leaders demanding Putin stop Ukraine war",
+      "source": "Guardian World",
+      "publishedAt": 1797283423000,
+      "topic": "Conflict",
+      "url": "https://www.theguardian.com/australia-news/2026/dec/15/it-needs-to-end-now-albanese-joins-chorus-of-g20-leaders-demanding-putin-stop-ukraine-war",
+      "country": "Ukraine",
+      "region": "Europe"
+    },
+    {
+      "slug": "6276557df95e17237aba3e874d7357e449487441cdd68db3722e923b96e39682",
+      "title": "EU sanctions top Rwandan mining CEO over DRC mineral trafficking",
+      "source": "France 24",
+      "publishedAt": 1797283167000,
+      "topic": "Politics",
+      "url": "https://www.france24.com/en/eu-sanctions-top-rwandan-mining-ceo-over-drc-mineral-trafficking",
+      "country": "DR Congo",
+      "region": "Africa"
+    },
+    {
+      "slug": "44600ab7dd05e455524d424e3b7ca62944d4720bc9da9564add1c44c3691591c",
+      "title": "Russia-Ukraine war dominates discussions at G20 summit",
+      "source": "Al Jazeera",
+      "publishedAt": 1797282335000,
+      "topic": "Conflict",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/14/russia-ukraine-war-dominates-discussions-at-g20-summit?traffic_source=rss"
+    },
+    {
+      "slug": "898c6464c1b008c70fced072b00138a43f504dce6f512c4c2d589d301b3c70ec",
+      "title": "Official Windows Mailbird installer compromised to push malware",
+      "source": "BleepingComputer",
+      "publishedAt": 1797281989000,
+      "topic": "Cyber",
+      "url": "https://www.bleepingcomputer.com/news/security/official-windows-mailbird-installer-compromised-to-push-malware/"
+    },
+    {
+      "slug": "3dbf0280bca518694ab2984c618613ed70b684db26d4a5392e62f42a8a33bccb",
+      "title": "Israeli strike kills two, including child in Gaza",
+      "source": "Middle East Eye",
+      "publishedAt": 1797281494000,
+      "topic": "Violence",
+      "url": "https://www.middleeasteye.net/live-blog/live-blog-update/israeli-strike-kills-two-including-child-gaza"
+    },
+    {
+      "slug": "0bfafcfae0d9e91b79bc35e7dab0b3e2a9e6756a7baf69a480819208fc6bed6b",
+      "title": "Inside the AI-driven Russian cyberattack on Kyiv Independent, other targets",
+      "source": "The Kyiv Independent",
+      "publishedAt": 1797281250000,
+      "topic": "Cyber",
+      "url": "https://kyivindependent.com/inside-the-ai-driven-russian-cyberattack-on-kyiv-independent-other-targets/",
+      "country": "Ukraine",
+      "region": "Europe",
+      "city": "Kyiv",
+      "division": "Kyiv City",
+      "lat": 50.45466,
+      "lon": 30.5238,
+      "precision": "city"
+    },
+    {
+      "slug": "064fbcdf02991dc37694318b87a14264ec17d1502c48e29539a658143567e1d8",
+      "title": "Former politicians to be investigated over Beirut port explosion",
+      "source": "Al Jazeera",
+      "publishedAt": 1797281217000,
+      "topic": "Violence",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/14/former-politicians-to-be-investigated-over-beirut-port-explosion?traffic_source=rss",
+      "country": "Lebanon",
+      "region": "Asia",
+      "city": "Beirut",
+      "division": "Beirut",
+      "lat": 33.89332,
+      "lon": 35.50157,
+      "precision": "city"
+    },
+    {
+      "slug": "a99ce90b4bf8d656d12fc1a1714f200cd103de368bfe9161ad01499c8bf14609",
+      "title": "Iran issues orders aimed at breaking the US naval blockade, top security official says",
+      "source": "The Hindu",
+      "publishedAt": 1797280093000,
+      "topic": "Conflict",
+      "url": "https://www.thehindu.com/news/international/iran-issues-orders-aimed-at-breaking-the-us-naval-blockade-top-security-official-says/article71815560.ece"
+    },
+    {
+      "slug": "27eef5a0240089f34b1ce4f021a7e94c6c9ee14bc7916670eb85f7836d02b8e9",
+      "title": "Yemen coalition launches dozens of attacks on Houthis along Taiz front",
+      "source": "Al Jazeera",
+      "publishedAt": 1797279451000,
+      "topic": "Violence",
+      "url": "https://www.aljazeera.com/news/2026/12/14/yemen-coalition-launches-dozens-of-attacks-on-houthis-along-taiz-front?traffic_source=rss",
+      "country": "Yemen",
+      "region": "Asia"
+    },
+    {
+      "slug": "303b5e0d391eea2814be7ce02c33a1b61c9d5434565be9ec4c55fc526b6aea5c",
+      "title": "Putin denies Russian 'invasion' of Ukraine in speech to G20",
+      "source": "France 24",
+      "publishedAt": 1797278857000,
+      "topic": "Conflict",
+      "url": "https://www.france24.com/en/putin-denies-russian-invasion-of-ukraine-in-speech-to-g20",
+      "country": "Ukraine",
+      "region": "Europe"
+    },
+    {
+      "slug": "a9378f802720e9b2fe4e56c73ecf5cd79de4ae24f734d78e94e22bb0306488a4",
+      "title": "UK has new plans to defend itself and Nato from Russian attack, defence chief says",
+      "source": "Guardian World",
+      "publishedAt": 1797277607000,
+      "topic": "Violence",
+      "url": "https://www.theguardian.com/politics/2026/dec/14/uk-has-new-plans-to-defend-uk-and-nato-from-russian-attack-defence-chief-says",
+      "country": "United Kingdom",
+      "region": "Europe"
+    },
+    {
+      "slug": "9d05ebcec3cc1ee34104fd2a6ab9f5bccf2a934e6b93f1b90f54cd32d901b9f0",
+      "title": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
+      "source": "BBC World",
+      "publishedAt": 1797276945000,
+      "topic": "Conflict",
+      "url": "https://www.bbc.co.uk/news/articles/cwe9kepe14mdo",
+      "country": "Ukraine",
+      "region": "Europe"
+    },
+    {
+      "slug": "a2d519c77fcd6e2e2be04a2cafd7a1534f18cd312b2fdd09516f9e136f6edc8e",
+      "title": "Putin Denies Invasion at G20 as Western Leaders Push Back",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797276188000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92959",
+      "country": "United States",
+      "region": "Americas",
+      "city": "Miami",
+      "division": "Florida",
+      "lat": 25.77427,
+      "lon": -80.19366,
+      "precision": "city"
+    },
+    {
+      "slug": "67d251c0050bba0decf23dd7c41fe5e7b832953e68d143574d56f888d3df1926",
+      "title": "FSB Kills 2 Alleged Terrorists in North Caucasus Republic",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797274785000,
+      "topic": "Violence",
+      "url": "https://www.kyivpost.com/post/92956"
+    },
+    {
+      "slug": "e8435b79e2385866d5c085c34cec4e2cf0a747cea1472283d040aa5138ca7b1c",
+      "title": "Ukraine war latest: Russia confirms ceasefire for Christmas, New Year holidays",
+      "source": "The Kyiv Independent",
+      "publishedAt": 1797274451000,
+      "topic": "Conflict",
+      "url": "https://kyivindependent.com/ukraine-war-latest-russia-confirms-ceasefire-for-christmas-new-year-holidays/"
+    },
+    {
+      "slug": "d020d52ff5071d0e7ae2024aa970bca944e96aef075f78fc0ac9b0333c011de1",
+      "title": "Thirteen killed in Colombia’s Cauca region amid wave of attacks",
+      "source": "Al Jazeera",
+      "publishedAt": 1797274305000,
+      "topic": "Violence",
+      "url": "https://www.aljazeera.com/news/2026/12/14/thirteen-killed-in-colombias-cauca-region-amid-wave-of-attacks?traffic_source=rss",
+      "country": "Colombia",
+      "region": "Americas"
+    },
+    {
+      "slug": "59ba13882df71078e1ff7082f86792c812adf2c09f3cd5d28fd13632d1681360",
+      "title": "Israel ‘can’t survive sanctions,’ economy minister warns, vowing to repair global image",
+      "source": "Times of Israel",
+      "publishedAt": 1797274084000,
+      "topic": "Politics",
+      "url": "https://www.timesofisrael.com/israel-cant-survive-sanctions-economy-minister-warns-vowing-to-repair-global-image/",
+      "country": "Israel",
+      "region": "Asia"
+    },
+    {
+      "slug": "6ad678b4b0acdc6f3f806e2e79af314d9004d431e8e3ef4e7866026bae55042b",
+      "title": "EU imposes new sanctions on Iran citing supermarket hacks",
+      "source": "Al Jazeera",
+      "publishedAt": 1797273888000,
+      "topic": "Politics",
+      "url": "https://www.aljazeera.com/news/2026/12/14/eu-imposes-new-sanctions-on-iran-citing-supermarket-hacks?traffic_source=rss",
+      "country": "Iran",
+      "region": "Asia"
+    },
+    {
+      "slug": "1aa705fc1ed14f580448117942edb1abfd0c656c691ac47e04e9cb096d87f6de",
+      "title": "Two Indian seafarers missing after attack on ship off Oman coast",
+      "source": "The New Arab",
+      "publishedAt": 1797273325000,
+      "topic": "Violence",
+      "url": "https://www.newarab.com/news/two-indian-seafarers-missing-after-attack-ship-oman-coast"
+    },
+    {
+      "slug": "c512ae0eb6670bc0f2501704eeef0bfdf4fd154cb61f7d4b21423485d293abd0",
+      "title": "At least 13 killed in armed attack in Colombia, president says",
+      "source": "BBC World",
+      "publishedAt": 1797272162000,
+      "topic": "Violence",
+      "url": "https://www.bbc.co.uk/news/articles/cjy5xz7y7y0do",
+      "country": "Colombia",
+      "region": "Americas"
+    },
+    {
+      "slug": "81445557d806d227bbc05e0bef2d81d548bb618f7cb319cc0067e8a2b4ab677b",
+      "title": "Trump at G20: Russia, Ukraine Agreed to Ceasefire",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797271154000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92950"
+    },
+    {
+      "slug": "adb1dc7edc1431572e1e51863fdf205d21605e7063c74b701ea412aee5b15e5e",
+      "title": "In the absence of answers, rumours swirl over deadly Serbian explosion",
+      "source": "BBC World",
+      "publishedAt": 1797270928000,
+      "topic": "Violence",
+      "url": "https://www.bbc.co.uk/news/articles/cm702ly4n49eo"
+    },
+    {
+      "slug": "2e5b4c31fb40a0b1674d467e7a9335ab974560c9d4044902bf21043265b939e4",
+      "title": "Ukraine appoints new commander of Ground Forces' missile troops and artillery, media reports",
+      "source": "The Kyiv Independent",
+      "publishedAt": 1797269094000,
+      "topic": "Conflict",
+      "url": "https://kyivindependent.com/ukraine-appoints-new-commander-of-ground-forces-missile-troops-and-artillery-media-reports/",
+      "country": "Ukraine",
+      "region": "Europe",
+      "division": "Zhytomyr Oblast",
+      "precision": "region",
+      "lat": 50.4316211627907,
+      "lon": 28.63951627906977
+    },
+    {
+      "slug": "f00091757f11755348a1654b3eebdf24d9bf620856c329839284045a46fb1dce",
+      "title": "Hezbollah protesters block roads near Lebanon's central bank",
+      "source": "The New Arab",
+      "publishedAt": 1797268450000,
+      "topic": "Civil unrest",
+      "url": "https://www.newarab.com/news/hezbollah-protesters-block-roads-near-lebanons-central-bank",
+      "country": "Lebanon",
+      "region": "Asia"
+    },
+    {
+      "slug": "8c8f2f3fb2bf405bf19f5661489c7080e0e60f449f708dc0c30cecab51034d2a",
+      "title": "Police Seize Over 300 Servers and Domains, €3 Million in Akira Ransomware Takedown",
+      "source": "The Hacker News",
+      "publishedAt": 1797267125000,
+      "topic": "Cyber",
+      "url": "https://thehackernews.com/2026/12/police-seize-over-300-servers-and.html"
+    },
+    {
+      "slug": "6c29f0eccbf686585a4857081779e70d1bccb13e7c8b92f2fa1d1d179f815c16",
+      "title": "Trump tells G20: Iran cannot have nuclear weapon",
+      "source": "Middle East Eye",
+      "publishedAt": 1797266818000,
+      "topic": "Conflict",
+      "url": "https://www.middleeasteye.net/live-blog/live-blog-update/trump-iran-cannot-have-nuclear-weapon",
+      "country": "Iran",
+      "region": "Asia"
+    },
+    {
+      "slug": "6511110a49d42b4f5a8019ef5fd6b5bc91bb1c4ce12642fdf752ca011b54c2fe",
+      "title": "Paramilitary drone hits house, kills woman in Sudan capital",
+      "source": "The New Arab",
+      "publishedAt": 1797266615000,
+      "topic": "Violence",
+      "url": "https://www.newarab.com/news/paramilitary-drone-hits-house-kills-woman-sudan-capital",
+      "country": "Sudan",
+      "region": "Africa"
+    },
+    {
+      "slug": "e9155b7d0aede09ccda8237a5039f6ef4e7b749ce59a398c2256d8f987c909d3",
+      "title": "India says sailors missing after attack on UAE boat near Oman",
+      "source": "Al Jazeera",
+      "publishedAt": 1797266545000,
+      "topic": "Violence",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/14/india-says-sailors-missing-after-attack-on-uae-boat-near-oman?traffic_source=rss"
+    },
+    {
+      "slug": "f78f25fc8e8c0eb5f895eed8f5d58b99c5dc1e57e57a5d1f92417db71e72f33d",
+      "title": "Akira ransomware disrupted in global takedown of 300 servers, domains",
+      "source": "BleepingComputer",
+      "publishedAt": 1797266177000,
+      "topic": "Cyber",
+      "url": "https://www.bleepingcomputer.com/news/security/akira-ransomware-disrupted-in-global-takedown-of-300-servers-domains/"
+    },
+    {
+      "slug": "b74d4948cc2604d6ca2d9462351867ad3f3bb9680ddfb13cf6cfb6be76e89f9e",
+      "title": "We urge Russia to demonstrate genuine commitment to peace by accepting a full ceasefire and engaging meaningfully in negotiations: UK statement at the UN Security Council",
+      "source": "UK FCDO",
+      "publishedAt": 1797266037000,
+      "topic": "Conflict",
+      "url": "https://www.gov.uk/government/speeches/we-urge-russia-to-demonstrate-genuine-commitment-to-peace-by-accepting-a-full-ceasefire-and-engaging-meaningfully-in-negotiations-uk-statement-at-the-"
+    },
+    {
+      "slug": "e4adf22db87518ad944b2f5e0197937718cbe0744470eafec5264d6ab4c1e156",
+      "title": "Chechen commander fighting for Russia in Ukraine reportedly killed",
+      "source": "The Kyiv Independent",
+      "publishedAt": 1797265958000,
+      "topic": "Conflict",
+      "url": "https://kyivindependent.com/chechen-commander-fighting-for-russia-in-ukraine-reportedly-killed/"
+    },
+    {
+      "slug": "14a19dd2f5eaaa766b2c626c01b7f77d0991ac6b6cb0eb0f07f6114da9712d50",
+      "title": "Live: Trump says ‘it takes two to tango’ as he defends Putin at G20 over Ukraine war",
+      "source": "France 24",
+      "publishedAt": 1797265266000,
+      "topic": "Conflict",
+      "url": "https://www.france24.com/en/americas/20261214-live-trump-hosts-g20-in-miami-putin-to-address-summit-remotely",
+      "country": "Ukraine",
+      "region": "Europe"
+    },
+    {
+      "slug": "b6a4c0bae080c254f4e558870c523b49ead01e5c215e8d2005989202165708eb",
+      "title": "Yemen's Houthis say Saudi strike on Hodeidah hospital kills seven people",
+      "source": "The Hindu",
+      "publishedAt": 1797264943000,
+      "topic": "Conflict",
+      "url": "https://www.thehindu.com/news/international/yemens-houthis-say-saudistrike-onhodeidah-hospital-kills-seven-people/article71815239.ece"
+    },
+    {
+      "slug": "0554df3da0005910b8e5b24b80bace2eafae665a7af8ed84bac08b25d32f3dc8",
+      "title": "Earthquake in northwestern China kills scores",
+      "source": "France 24",
+      "publishedAt": 1797264930000,
+      "topic": "Disasters",
+      "url": "https://www.france24.com/en/video/20261214-earthquake-in-northwestern-china-kills-scores",
+      "country": "China",
+      "region": "Asia",
+      "division": "Gansu",
+      "precision": "region",
+      "lat": 36.27986186046513,
+      "lon": 103.36772325581396
+    },
+    {
+      "slug": "f7b05cceb43a7e422e0fabb278aa07a614f59206b2661d151fb88a52fe0e7bdd",
+      "title": "EU sanctions Iran Guards over fridge cyberattacks",
+      "source": "The New Arab",
+      "publishedAt": 1797264268000,
+      "topic": "Cyber",
+      "url": "https://www.newarab.com/news/eu-sanctions-iran-guards-over-fridge-cyberattacks",
+      "country": "Iran",
+      "region": "Asia"
+    },
+    {
+      "slug": "abbc8622e0b99eb7891902ca4abf9a807c8cea1027616f02cd1c435b5af7156f",
+      "title": "Israel's new cabinet approves inquiry into 7 October 2023 attack",
+      "source": "BBC World",
+      "publishedAt": 1797264182000,
+      "topic": "Violence",
+      "url": "https://www.bbc.co.uk/news/articles/cm930evq1nv1o",
+      "country": "Israel",
+      "region": "Asia"
+    },
+    {
+      "slug": "1b586e1de8488fe16c5c92b360572e981ba4e922c8f8a92e1bd1e672c6724a2f",
+      "title": "CDF Munir stresses need for 'synergy' between army and LEAs in fight against terrorism: ISPR",
+      "source": "Dawn",
+      "publishedAt": 1797264062000,
+      "topic": "Violence",
+      "url": "https://www.dawn.com/news/2051212/cdf-munir-stresses-need-for-synergy-between-army-and-leas-in-fight-against-terrorism-ispr",
+      "country": "Pakistan",
+      "region": "Asia",
+      "division": "Khyber Pakhtunkhwa",
+      "precision": "region",
+      "lat": 33.96142032258064,
+      "lon": 71.82621645161291
+    },
+    {
+      "slug": "53080b01205c20e1854ec70737d152ee78544b3243b971324c20c7ce404f63a9",
+      "title": "Kuwait condemns ‘dangerous escalation’ after Iranian drone attack",
+      "source": "The Hindu",
+      "publishedAt": 1797263476000,
+      "topic": "Conflict",
+      "url": "https://www.thehindu.com/news/international/irans-irgc-says-it-targeted-us-drone-communication-centre-in-kuwait/article71812954.ece"
+    },
+    {
+      "slug": "a039bba2ce6d3051b7aadc368da6d22ea4075bf19eaae040181ef23446e31b40",
+      "title": "Several killed as five-storey building collapses in DR Congo",
+      "source": "Al Jazeera",
+      "publishedAt": 1797262968000,
+      "topic": "Violence",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/14/several-killed-as-five-storey-building-collapses-in-dr-congo?traffic_source=rss",
+      "country": "DR Congo",
+      "region": "Africa",
+      "city": "Bukavu",
+      "division": "South Kivu",
+      "lat": -2.49077,
+      "lon": 28.84281,
+      "precision": "city"
+    },
+    {
+      "slug": "7469721071dfb67121bcf007e5f3ddf317be9d1d83be2e0e6585959dc6e96380",
+      "title": "AI-Powered Cyberattacks Hit Nearly 80 US Government Agencies",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797262894000,
+      "topic": "Cyber",
+      "url": "https://www.kyivpost.com/post/92941",
+      "country": "United States",
+      "region": "Americas"
+    },
+    {
+      "slug": "f7edbd65ddbb4b8742ed90f127b88817b34300436eb837bdf0f433aae264ab71",
+      "title": "Two wounded in Israeli strike on Gaza, Al Jazeera reports",
+      "source": "Middle East Eye",
+      "publishedAt": 1797262731000,
+      "topic": "Conflict",
+      "url": "https://www.middleeasteye.net/live-blog/live-blog-update/two-wounded-israeli-strike-gaza-al-jazeera-reports"
+    },
+    {
+      "slug": "23ee196d7203101fe999d48579b2e4b9762a281cbb73651756d9ad78ca1e43cf",
+      "title": "⚡ Recap: Microsoft IIS 0-Day, iPhone Spyware, Crypto Wallet Implants, Fake AI Tools and More",
+      "source": "The Hacker News",
+      "publishedAt": 1797262659000,
+      "topic": "Cyber",
+      "url": "https://thehackernews.com/2026/12/recap-microsoft-iis-0-day-iphone.html"
+    },
+    {
+      "slug": "6955288ee46805cfc33c5bbc448ca45b7e6eaf7037d33e2cf07af0982d7ff110",
+      "title": "Exiled Rapper Noize MC Branded ‘Terrorist and Extremist’",
+      "source": "The Moscow Times",
+      "publishedAt": 1797261918000,
+      "topic": "Violence",
+      "url": "https://www.themoscowtimes.com/2026/12/14/exiled-rapper-noize-mc-branded-terrorist-and-extremist-a812522"
     },
     {
       "slug": "3b8a4affad3f6ce0e6367c7a80701596b04f06eb96cb2a5975c9d43440686616",
       "title": "China earthquake kills 61 as rescuers search for survivors in freezing weather",
       "source": "BBC World",
-      "publishedAt": 1797226416000,
+      "publishedAt": 1797260623000,
       "topic": "Disasters",
       "url": "https://www.bbc.co.uk/news/articles/c6p9d30727jro",
       "country": "China",
@@ -44,32 +555,244 @@
       "lon": 103.36772325581396
     },
     {
-      "slug": "0ce8543c40645d11c71d2138a121e68ccf5a7b260b61671b491a2f6f45d8b3d6",
-      "title": "Death tolls rises after earthquake hits northwest China",
-      "source": "Al Jazeera",
-      "publishedAt": 1797225453000,
-      "topic": "Disasters",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/14/death-tolls-rises-after-earthquake-hits-northwest-china?traffic_source=rss",
-      "country": "China",
-      "region": "Asia",
-      "division": "Gansu",
-      "precision": "region",
-      "lat": 36.27986186046513,
-      "lon": 103.36772325581396
+      "slug": "f2393b0f7e5b4e42e5ddbd1a53bfef242e0bb68cc24316ffd6823b168efc98cd",
+      "title": "Serbia: Barić residents return to homes devastated by factory explosions",
+      "source": "France 24",
+      "publishedAt": 1797260511000,
+      "topic": "Violence",
+      "url": "https://www.france24.com/en/video/20261214-serbia-bari%C4%87-residents-return-to-homes-devastated-by-factory-explosions",
+      "country": "Serbia",
+      "region": "Europe"
     },
     {
-      "slug": "4b54898742eccd89292f628e7bf0adbd0b469afcb3336bfbfa341e383c6e7e83",
-      "title": "UK-made munition apparently used in deadly Saudi airstrike on Yemen",
-      "source": "Guardian World",
-      "publishedAt": 1797224425000,
+      "slug": "97fa74159249d68e7053f759186ddffe0e95eae31bb751d5ba5b4e816579c09c",
+      "title": "War in Ukraine: The underground battle inside abandoned gas pipelines",
+      "source": "France 24",
+      "publishedAt": 1797259935000,
       "topic": "Conflict",
-      "url": "https://www.theguardian.com/world/2026/dec/14/uk-made-munition-apparently-used-in-deadly-saudi-airstrike-on-yemen"
+      "url": "https://www.france24.com/en/video/20261214-war-in-ukraine-the-underground-battle-inside-abandoned-gas-pipelines",
+      "country": "Ukraine",
+      "region": "Europe"
+    },
+    {
+      "slug": "37e898ced7eeb2b321ef30495ca9025d7209dcaec657d5d998fc6d31c73a379c",
+      "title": "Moscow will likely escalate hybrid attacks in Europe next year, UK military chief warns",
+      "source": "The Kyiv Independent",
+      "publishedAt": 1797259613000,
+      "topic": "Violence",
+      "url": "https://kyivindependent.com/moscow-will-likely-escalate-hybrid-attacks-in-europe-next-year-uk-defense-chief-warns/",
+      "country": "United Kingdom",
+      "region": "Europe"
+    },
+    {
+      "slug": "c9707daf7d2ca7439d956108beccef96496191186c183bfb22995db32948a8b2",
+      "title": "UK-made munition apparently used in Saudi air strike that killed 57 in Yemen",
+      "source": "Middle East Eye",
+      "publishedAt": 1797259423000,
+      "topic": "Conflict",
+      "url": "https://www.middleeasteye.net/news/uk-made-munition-apparently-used-saudi-airstrike-killed-57-yemen"
+    },
+    {
+      "slug": "8106669e658f8c4c62ac5bd4d051ea306ae8777f101574e2ab43cec4325b6416",
+      "title": "Gunmen kill at least 13 people in guerrilla-controlled region of Colombia",
+      "source": "Guardian World",
+      "publishedAt": 1797258894000,
+      "topic": "Violence",
+      "url": "https://www.theguardian.com/world/2026/dec/14/colombia-gunmen-attack-padilla",
+      "country": "Colombia",
+      "region": "Americas",
+      "city": "Padilla",
+      "division": "Cauca Department",
+      "lat": 3.22038,
+      "lon": -76.31385,
+      "precision": "city"
+    },
+    {
+      "slug": "8f7260e6b7ea696b5fe9b064942da54912ad034508f61ad176a73aa135419dba",
+      "title": "Suspected Kazu Ransomware Operator Arrested in Morocco",
+      "source": "SecurityWeek",
+      "publishedAt": 1797258430000,
+      "topic": "Cyber",
+      "url": "https://www.securityweek.com/suspected-kazu-ransomware-operator-arrested-in-morocco/",
+      "country": "Morocco",
+      "region": "Africa"
+    },
+    {
+      "slug": "65984f12365e9ddb52835f947a0bc597224a874945e2b215dd290d22b45c66d4",
+      "title": "Australians turn to independent grocers as cyber-attack on Woolworths continues to bite",
+      "source": "Guardian World",
+      "publishedAt": 1797257573000,
+      "topic": "Cyber",
+      "url": "https://www.theguardian.com/business/2026/dec/14/australians-turn-to-independent-grocers-as-cyber-attack-on-woolworths-continues-to-bite",
+      "country": "Australia",
+      "region": "Oceania",
+      "city": "Melbourne",
+      "division": "Victoria",
+      "lat": -37.814,
+      "lon": 144.96332,
+      "precision": "city"
+    },
+    {
+      "slug": "ed63824337b1679c644e51adf6c05ec54241be90623cca7ea3cd18d2876590ab",
+      "title": "Israel’s new government approves inquiry into 7 October 2023 attacks",
+      "source": "Guardian World",
+      "publishedAt": 1797257265000,
+      "topic": "Violence",
+      "url": "https://www.theguardian.com/world/2026/dec/14/israel-new-government-approves-inquiry-into-7-october-2023-attacks",
+      "country": "Israel",
+      "region": "Asia"
+    },
+    {
+      "slug": "7d7afcfc563e5d750c050d787afbe3e3681cbf0d2e27f0abfd5bf2ccaad537ee",
+      "title": "EU Sanctions Russian Developers of Gostomel Heroes Game",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797257140000,
+      "topic": "Politics",
+      "url": "https://www.kyivpost.com/post/92933"
+    },
+    {
+      "slug": "bf1601f51e87cd7516f66fdeb6127f29dc7558981c30f730542dce7321441b1c",
+      "title": "Microsoft 365 flaw let hackers spoof 100+ brands in phishing emails",
+      "source": "BleepingComputer",
+      "publishedAt": 1797257096000,
+      "topic": "Cyber",
+      "url": "https://www.bleepingcomputer.com/news/security/microsoft-365-flaw-let-hackers-spoof-100-plus-brands-in-phishing-emails/"
+    },
+    {
+      "slug": "f2a9616bf352c59af08f5d5daccd779d46a37c966f5025dcb3df4658744bdad2",
+      "title": "Zelensky: Delays in US Missile Interceptor Supplies for Patriot and NASAMS",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797256859000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92932",
+      "country": "United States",
+      "region": "Americas"
+    },
+    {
+      "slug": "7524313ed780c763ba2d1677000955cdc85d0793210193e1b49c2d4bc7b5e634",
+      "title": "Russian crypto operators fight extradition from Australia over alleged North Korean-sponsored cybercrime",
+      "source": "Guardian World",
+      "publishedAt": 1797256856000,
+      "topic": "Cyber",
+      "url": "https://www.theguardian.com/technology/2026/dec/15/russia-crypto-extradition-australia-north-korea-cybercrime",
+      "country": "Australia",
+      "region": "Oceania"
+    },
+    {
+      "slug": "5026ee41e5d9a9714aa38764e9a6328a9c6e3b98abd9c42addd1dac64b84a33a",
+      "title": "Russia Expands Holiday Ceasefire in Ukraine to Cover Dec. 25 Christmas",
+      "source": "The Moscow Times",
+      "publishedAt": 1797256332000,
+      "topic": "Conflict",
+      "url": "https://www.themoscowtimes.com/2026/12/14/russia-expands-holiday-ceasefire-in-ukraine-to-cover-dec-25-christmas-a812521"
+    },
+    {
+      "slug": "44c0fec4ae9f2c41445f661de30799010daa2c48e9095631b5dc9208fbef3484",
+      "title": "62 killed, 124 injured as strong quake hits northwestern China",
+      "source": "The Hindu",
+      "publishedAt": 1797256280000,
+      "topic": "Violence",
+      "url": "https://www.thehindu.com/news/international/many-people-dead-in-china-earthquake-death-toll/article71812676.ece",
+      "country": "China",
+      "region": "Asia"
+    },
+    {
+      "slug": "f87e9bc85b7e817e4503ae7633e05b6f18b4896f8559160e8f0b1aa4c7893cc9",
+      "title": "EU’s 22nd Sanctions Package Ready, Kremlin Economy to Take 3 Year Hit",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797255329000,
+      "topic": "Politics",
+      "url": "https://www.kyivpost.com/post/92928"
+    },
+    {
+      "slug": "51f14920451914c73b8ab053b2804aa0e10eab07ac422a1983aaa52a7b6e5f6a",
+      "title": "Ukrainian Forces Hit Iskander Missile System Inside Russia",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797255056000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92922",
+      "country": "Russia",
+      "region": "Europe"
+    },
+    {
+      "slug": "e401314cd3e3581fea42c7a9cfa81872d046dff7715f68ed3ba0e5d72fd0ac6a",
+      "title": "Joint Ventures and Scaling Despite the War: Ukrainian Companies Share Their Story",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797254280000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92919"
+    },
+    {
+      "slug": "dfe1632f6631d0b22e7902ea7ae6039ee45afcd9b5d03da8b82eca042bb82b75",
+      "title": "Researchers Identify Kryptos Logic as Supplier of Zero-Days Used in Predator Spyware Attacks",
+      "source": "The Hacker News",
+      "publishedAt": 1797254193000,
+      "topic": "Cyber",
+      "url": "https://thehackernews.com/2026/12/researchers-identify-kryptos-logic-as.html"
+    },
+    {
+      "slug": "03ade0e1c4da372ee221040f56166e37199836bcc7df04154f5c00bb2b0c652e",
+      "title": "Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS",
+      "source": "The Hacker News",
+      "publishedAt": 1797254168000,
+      "topic": "Cyber",
+      "url": "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html"
+    },
+    {
+      "slug": "6f2f0c99950833ff2d641ff00f951ac5d6459dd8976230f466fb708ece86a708",
+      "title": "UK rights envoy says 'growing evidence' of Israeli war crimes",
+      "source": "The New Arab",
+      "publishedAt": 1797252922000,
+      "topic": "Conflict",
+      "url": "https://www.newarab.com/news/uk-rights-envoy-says-growing-evidence-israeli-war-crimes"
+    },
+    {
+      "slug": "5c08617aa3cea7ebce6355be02c211c05c360e12a8302fbd253832b1e82a788a",
+      "title": "Social Security Administration Cuts Off Some Computer Connections From States Amid Cyberattacks",
+      "source": "SecurityWeek",
+      "publishedAt": 1797252795000,
+      "topic": "Cyber",
+      "url": "https://www.securityweek.com/social-security-administration-cuts-off-some-computer-connections-from-states-amid-cyberattacks/"
+    },
+    {
+      "slug": "ff6952b3e5e8160ee326b5e81b3a4093f3cb0dd8b1718408d170f26b15bb52af",
+      "title": "French supermarket cyber attack: EU adopts sanctions against Iran",
+      "source": "The Hindu",
+      "publishedAt": 1797252277000,
+      "topic": "Cyber",
+      "url": "https://www.thehindu.com/news/international/french-supermarket-cyber-attack-eu-adopts-sanctions-against-iran/article71813958.ece",
+      "country": "Iran",
+      "region": "Asia"
+    },
+    {
+      "slug": "7fab48d1158997b84d560efe3645b71bc4321e94b1ee73d06b8509dfb5661b8c",
+      "title": "Will Sara Duterte return to the Senate on impeachment verdict day?",
+      "source": "Rappler",
+      "publishedAt": 1797251778000,
+      "topic": "Politics",
+      "url": "https://www.rappler.com/newsbreak/inside-track/sara-duterte-senate-appearance-impeachment-trial-verdict-day/"
+    },
+    {
+      "slug": "7f2163d1159fd855b249ab224504aa15ebdd4fe75969a3149097fb3282b8a17d",
+      "title": "MedCom Solutions Data Breach Affects 500,000 People",
+      "source": "SecurityWeek",
+      "publishedAt": 1797250741000,
+      "topic": "Cyber",
+      "url": "https://www.securityweek.com/medcom-solutions-data-breach-affects-500000-people/"
+    },
+    {
+      "slug": "d7288e40ff2ba0ce6d3bf3849c7131f7fa7188d20981b32438f5532e9de3a619",
+      "title": "U.K.’s Burnham accuses Russia of cyberattack on energy sector; Moscow denies accusation",
+      "source": "The Hindu",
+      "publishedAt": 1797250260000,
+      "topic": "Cyber",
+      "url": "https://www.thehindu.com/news/international/uks-burnham-accuses-russia-of-cyberattack-on-energy-sector-moscow-denies-accusation/article71813324.ece"
     },
     {
       "slug": "6b954fedf1e3b116ffde98d0ef95c51cb2816f7cf92d539cf641ae8ff860f1e9",
-      "title": "China earthquake kills at least 61 as rescuers race to find survivors in sub-zero temperatures",
+      "title": "China earthquake kills at least 62 as rescuers race to find survivors in sub-zero temperatures",
       "source": "Guardian World",
-      "publishedAt": 1797224171000,
+      "publishedAt": 1797250165000,
       "topic": "Disasters",
       "url": "https://www.theguardian.com/world/2026/dec/14/china-earthquake-kills-gansu-rescuers-race-to-find-survivors-in-sub-zero-temperatures",
       "country": "China",
@@ -80,110 +803,388 @@
       "lon": 103.36772325581396
     },
     {
-      "slug": "ea85ad9be19635bd9d8c8f56d3865f328d0501afd5dcdee2ba2ac8c446961b81",
-      "title": "Woolworths suffers $180m hit after cyber-attack as Australia Post stolen customer data offered for sale online",
-      "source": "Guardian World",
-      "publishedAt": 1797222599000,
+      "slug": "3af557119cf5b68dc4f029959b6d70929edb5432a181c47c32fbff45b7c2f5e9",
+      "title": "Deloitte Notifies US Employees of Payroll Data Breach",
+      "source": "SecurityWeek",
+      "publishedAt": 1797250012000,
       "topic": "Cyber",
-      "url": "https://www.theguardian.com/business/2026/dec/14/woolworths-suffers-180m-hit-after-cyber-attack-as-supermarket-warns-of-further-losses",
-      "country": "Australia",
-      "region": "Oceania"
+      "url": "https://www.securityweek.com/deloitte-notifies-us-employees-of-payroll-data-breach/",
+      "country": "United States",
+      "region": "Americas"
     },
     {
-      "slug": "825bf0e02fe5d98246eaf66bd0827e613cf6abf3fc7953d57b51d2ed6ba2a82c",
-      "title": "Australia’s Albanese calls for human oversight as AI cyberattacks escalate",
-      "source": "Al Jazeera",
-      "publishedAt": 1797219668000,
+      "slug": "8034c732c0f930c3d74cad48103330f17af38a97e84d33518869c86e577de165",
+      "title": "G7 Cybersecurity Working Group Statement on Strengthening Small and Medium-Sized Enterprises’ Cybersecurity Capabilities",
+      "source": "CISA",
+      "publishedAt": 1797249600000,
       "topic": "Cyber",
-      "url": "https://www.aljazeera.com/news/2026/12/14/australias-albanese-calls-for-human-oversight-as-ai-cyberattacks-escalate?traffic_source=rss",
-      "country": "Australia",
-      "region": "Oceania"
+      "url": "https://www.cisa.gov/resources-tools/resources/g7-cybersecurity-working-group-statement-strengthening-small-and-medium-sized-enterprises"
     },
     {
-      "slug": "1eef54e025ac49cd0215256fa552545f5cba6ac828279fb2894c0caa037e2087",
-      "title": "Earthquake in northwest China kills at least 61",
-      "source": "Al Jazeera",
-      "publishedAt": 1797217335000,
+      "slug": "fc7dd13c2561795d25a940403842fc09a45482dc4a7bed6c619258b89b2f25aa",
+      "title": "FSB Kills 2 People Accused of Plotting Terror Attacks in Kabardino-Balkaria",
+      "source": "The Moscow Times",
+      "publishedAt": 1797249506000,
+      "topic": "Violence",
+      "url": "https://www.themoscowtimes.com/2026/12/14/fsb-kills-2-people-accused-of-plotting-terror-attacks-in-kabardino-balkaria-a812519"
+    },
+    {
+      "slug": "15b5484dce2315170f105f228ff542d96e9de3048708e553dd1ccdcc671c8abd",
+      "title": "Car in Kyiv Bomb Attack Owned by Russian Citizen Who Left for Poland, Investigation Shows",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797249055000,
+      "topic": "Violence",
+      "url": "https://www.kyivpost.com/post/92911"
+    },
+    {
+      "slug": "d029fc5cf6d24c43449102ee5429093f630c83a5341877fb71f399495cb6ebad",
+      "title": "US Government Servers Hacked via NemesIIS Flaw in AI-Driven Attacks",
+      "source": "SecurityWeek",
+      "publishedAt": 1797246186000,
+      "topic": "Cyber",
+      "url": "https://www.securityweek.com/us-government-servers-hacked-via-nemesiis-flaw-in-ai-driven-attacks/",
+      "country": "United States",
+      "region": "Americas"
+    },
+    {
+      "slug": "278dfd0670425dc24f9985d31cbdcc377003b2551590aeeac8447842e83b30cc",
+      "title": "British Leader Says Russia was Behind a Cyberattack on the UK Energy Sector in June",
+      "source": "SecurityWeek",
+      "publishedAt": 1797246000000,
+      "topic": "Cyber",
+      "url": "https://www.securityweek.com/british-leader-says-russia-was-behind-a-cyberattack-on-the-uk-energy-sector-in-june/"
+    },
+    {
+      "slug": "d9c9bfbd9f1d3bdda7a00f965076111719068cba2b75959d39c7d5028557837a",
+      "title": "Malware Found in Official Mailbird Email Client Installers and In-App Updates for Windows",
+      "source": "The Hacker News",
+      "publishedAt": 1797245948000,
+      "topic": "Cyber",
+      "url": "https://thehackernews.com/2026/12/malware-found-in-official-mailbird.html"
+    },
+    {
+      "slug": "9ac53c7ad371650d7072ed378c904f448e68db01397a092f1cda83bcbd14a4cb",
+      "title": "UK Sanctions Russian FSB Unit Over Cyberattacks on Energy Infrastructure",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797245737000,
+      "topic": "Cyber",
+      "url": "https://www.kyivpost.com/post/92902",
+      "country": "United Kingdom",
+      "region": "Europe"
+    },
+    {
+      "slug": "1c675b23fd6db7a776a024e6c4c64dcf7d0f523abf1f16dbb5c9911633399428",
+      "title": "Deloitte discloses data breach affecting employee payroll info",
+      "source": "BleepingComputer",
+      "publishedAt": 1797244807000,
+      "topic": "Cyber",
+      "url": "https://www.bleepingcomputer.com/news/security/deloitte-discloses-data-breach-affecting-employee-payroll-info/"
+    },
+    {
+      "slug": "bd084d53538cf269e8550d267608925560e442fb9b7aa414c984ccb1756e932b",
+      "title": "PPP to challenge non-party-based Punjab LG elections in court, rules out alliance with PML-N, PTI",
+      "source": "Dawn",
+      "publishedAt": 1797244137000,
+      "topic": "Politics",
+      "url": "https://www.dawn.com/news/2051164/ppp-to-challenge-non-party-based-punjab-lg-elections-in-court-rules-out-alliance-with-pml-n-pti"
+    },
+    {
+      "slug": "9b53cb8cca3fa385b49f6f53227d4065b211481641f1871f9d90023dc3cc31cb",
+      "title": "Britain Blames FSB for June Cyberattack on Energy Sector",
+      "source": "The Moscow Times",
+      "publishedAt": 1797241527000,
+      "topic": "Cyber",
+      "url": "https://www.themoscowtimes.com/2026/12/14/britain-blames-fsb-for-june-cyberattack-on-energy-sector-a812517"
+    },
+    {
+      "slug": "2a3827d165157a2f87f11f4f6f6cc3575a141bbae139afeee160f64a28bf25a6",
+      "title": "Trump Orders Federal Cybersecurity Review as AI-Fueled Attacks Hit States",
+      "source": "SecurityWeek",
+      "publishedAt": 1797240385000,
+      "topic": "Violence",
+      "url": "https://www.securityweek.com/trump-orders-federal-cybersecurity-review-as-ai-fueled-attacks-hit-states/"
+    },
+    {
+      "slug": "4e9cdb128dd43ecd06e2fbfc6ee0dbb7cd854f8addbf837d0901741afb0dedbe",
+      "title": "Scores killed as earthquake strikes mountainous Chinese region",
+      "source": "BBC World",
+      "publishedAt": 1797239992000,
       "topic": "Disasters",
-      "url": "https://www.aljazeera.com/news/2026/12/14/earthquake-in-northwest-china-kills-at-least-39?traffic_source=rss",
+      "url": "https://www.bbc.co.uk/news/videos/c98r7638km4eo",
+      "country": "China",
+      "region": "Asia",
+      "division": "Gansu",
+      "precision": "region",
+      "lat": 36.27986186046513,
+      "lon": 103.36772325581396
+    },
+    {
+      "slug": "f2762cd97a27941bbbcf4ff701301973c8a996ed156106595e6a76067526e25e",
+      "title": "Five European Airlines Disclose Customer Data Breaches",
+      "source": "SecurityWeek",
+      "publishedAt": 1797238967000,
+      "topic": "Cyber",
+      "url": "https://www.securityweek.com/five-european-airlines-disclose-customer-data-breaches/"
+    },
+    {
+      "slug": "abe315fce6db4010c71ade0cacca5fef889ff0572f51d10ef99503b6aabb075a",
+      "title": "Putin Defends Ukraine Invasion as ‘Self-Determination’ in G20 Speech",
+      "source": "The Moscow Times",
+      "publishedAt": 1797238615000,
+      "topic": "Conflict",
+      "url": "https://www.themoscowtimes.com/2026/12/14/putin-defends-ukraine-invasion-as-self-determination-in-g20-speech-a812516",
+      "country": "Ukraine",
+      "region": "Europe"
+    },
+    {
+      "slug": "e8d79824fbfeb20337884a190ff11e2b5ce26d34f2630f3a2b96b7323485b562",
+      "title": "Russian Strike Kills Woman on Commuter Train as Drone Attacks Hit 21 Locations",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797237026000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92885",
+      "country": "Ukraine",
+      "region": "Europe",
+      "division": "Dnipropetrovsk",
+      "precision": "region",
+      "lat": 48.27832577777778,
+      "lon": 34.748440666666674
+    },
+    {
+      "slug": "4331f1d530738e90f55ebf3e72c2f5c7643c7b1d2fb1e4b3d3d4e06e765a56b9",
+      "title": "Constable among 10 injured in suspected drone attack near police checkpost in Bannu: sources",
+      "source": "Dawn",
+      "publishedAt": 1797236451000,
+      "topic": "Conflict",
+      "url": "https://www.dawn.com/news/2051171/constable-among-10-injured-in-suspected-drone-attack-near-police-checkpost-in-bannu-sources"
+    },
+    {
+      "slug": "3936e525dbdfe9a922c07a545b28b186fadde6afaffe3dac4c52ac9580353a9d",
+      "title": "Deadly hostage-taking dims Pakistan’s hopes of mining Balochistan’s riches",
+      "source": "Japan Times",
+      "publishedAt": 1797236100000,
+      "topic": "Conflict",
+      "url": "https://www.japantimes.co.jp/business/2026/12/14/companies/barrick-mining-pakistan-security-hostage/",
+      "country": "Pakistan",
+      "region": "Asia",
+      "division": "Balochistan",
+      "precision": "region",
+      "lat": 28.702610652173902,
+      "lon": 66.94261326086956
+    },
+    {
+      "slug": "f5dec1778eb9969de074f3952f5455f30b37d2c0f92a5e843722ed514bc0c1d3",
+      "title": "5.4-magnitude earthquake in northwestern China kills 61, injures 121",
+      "source": "Dawn",
+      "publishedAt": 1797235219000,
+      "topic": "Disasters",
+      "url": "https://www.dawn.com/news/2051146/54-magnitude-earthquake-in-northwestern-china-kills-61-injures-121",
+      "country": "China",
+      "region": "Asia",
+      "division": "Gansu",
+      "precision": "region",
+      "lat": 36.27986186046513,
+      "lon": 103.36772325581396
+    },
+    {
+      "slug": "7f20189f0181f4e32adc8855b7ff6c2a80ec9d7705d020186eb79591ff5ad65b",
+      "title": "Sikh group plans protests during Modi's US visit, urges Trump to exclude Indian PM from G20 summit",
+      "source": "Dawn",
+      "publishedAt": 1797234387000,
+      "topic": "Civil unrest",
+      "url": "https://www.dawn.com/news/2051161/sikh-group-plans-protests-during-modis-us-visit-urges-trump-to-exclude-indian-pm-from-g20-summit"
+    },
+    {
+      "slug": "f2a7e2774d23aaa33cb8b59a9dd2f6aa3ad45dd2f938c44c156fe395b1fa7ec9",
+      "title": "After Iran hits Kuwait, Trump warns will 'finish' the war",
+      "source": "The New Arab",
+      "publishedAt": 1797233126000,
+      "topic": "Conflict",
+      "url": "https://www.newarab.com/news/after-iran-hits-kuwait-trump-warns-will-finish-war"
+    },
+    {
+      "slug": "0e478e46489c08a16d81d20d358bb79c83ae6267ecc518f5b91eab8ab2a8f46d",
+      "title": "At least 61 dead, 121 injured as earthquake strikes China’s northwest",
+      "source": "Hong Kong Free Press",
+      "publishedAt": 1797232740000,
+      "topic": "Disasters",
+      "url": "https://hongkongfp.com/2026/12/14/at-least-61-dead-121-injured-as-earthquake-strikes-chinas-northwest/",
+      "country": "China",
+      "region": "Asia",
+      "division": "Gansu",
+      "precision": "region",
+      "lat": 36.27986186046513,
+      "lon": 103.36772325581396
+    },
+    {
+      "slug": "566a846144e0d00abd0c80aff31de63e8aa940004716a31f883576cc343ae67d",
+      "title": "Cyber: list of designations and sanctions notices",
+      "source": "UK FCDO",
+      "publishedAt": 1797231454000,
+      "topic": "Politics",
+      "url": "https://www.gov.uk/guidance/cyber-list-of-designations-and-sanctions-notices"
+    },
+    {
+      "slug": "0adf1b6c2ab9827696fe655bb08ef3e80f82be764192c3f5e032420394ca380c",
+      "title": "Guidance: The UK Sanctions List",
+      "source": "UK FCDO",
+      "publishedAt": 1797231441000,
+      "topic": "Politics",
+      "url": "https://www.gov.uk/government/publications/the-uk-sanctions-list",
+      "country": "United Kingdom",
+      "region": "Europe"
+    },
+    {
+      "slug": "90d79dfcd3d961709c6caa76097d86fcc101775fe726002557a4bd440d356b84",
+      "title": "India coal mine explosion kills two and leaves at least 53 workers trapped",
+      "source": "CNA",
+      "publishedAt": 1797231240000,
+      "topic": "Disasters",
+      "url": "https://www.channelnewsasia.com/asia/india-coal-mine-explosion-west-bengal-6714236",
+      "country": "India",
+      "region": "Asia"
+    },
+    {
+      "slug": "c41e6d4ebe089e2f3bd14d521df07becb7a537b7dbe7682ab92b318754b4772e",
+      "title": "Strong earthquake in northwest China kills at least 62 as rescuers largely complete their search",
+      "source": "NPR",
+      "publishedAt": 1797230784000,
+      "topic": "Disasters",
+      "url": "https://www.npr.org/2026/12/14/nx-s1-6077987/earthquake-northwest-china",
       "country": "China",
       "region": "Asia"
     },
     {
-      "slug": "a848bdd7b5b81fcf991dec2ca398e8bb6f148d2370a339316270de451aabb1ac",
-      "title": "Forty Indian coal miners feared trapped after mine explosion",
-      "source": "Al Jazeera",
-      "publishedAt": 1797214528000,
+      "slug": "537193dbaed07d4e412bbad7a4b8270dc52477631e1e93ab6371795c206cc55a",
+      "title": "China earthquake kills 61, injures 121",
+      "source": "Bangkok Post",
+      "publishedAt": 1797230700000,
       "topic": "Disasters",
-      "url": "https://www.aljazeera.com/news/2026/12/14/forty-indian-coal-miners-feared-trapped-after-mine-explosion?traffic_source=rss",
-      "country": "India",
+      "url": "https://www.bangkokpost.com/world/3372205/china-earthquake-kills-61-injures-121",
+      "country": "China",
       "region": "Asia",
-      "division": "West Bengal",
+      "division": "Beijing",
       "precision": "region",
-      "lat": 23.497221581632658,
-      "lon": 88.1336516836735
+      "lat": 39.98607250000001,
+      "lon": 116.37975333333334
     },
     {
-      "slug": "1d83f2be7dbe1dfb1d265950ea28edfd6af718865874b1cec68fa9e720c01f1a",
-      "title": "One person killed in shooting at Indiana mall, with suspect still at large",
-      "source": "Guardian World",
-      "publishedAt": 1797211834000,
+      "slug": "3d71746217b83357ad02f51d5786b2ec937fa3643c4fbb8114f194eab768c1d3",
+      "title": "What Does Putin Hope to Accomplish by Assisting Iranian and Houthi Attacks on Arab Gulf States?",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797229800000,
       "topic": "Violence",
-      "url": "https://www.theguardian.com/us-news/2026/dec/13/bloomington-indiana-shooting-report-mall-police",
-      "country": "United States",
-      "region": "Americas",
-      "city": "Bloomington",
-      "division": "Indiana",
-      "lat": 39.16533,
-      "lon": -86.52639,
-      "precision": "city"
-    },
-    {
-      "slug": "ef9ffdd1a3ea4be451307a9e24d7d77663bc645cfa451491377d3e9d2ba4a537",
-      "title": "AI giants urged to deliver cyber-attacks ‘solution’ as world leaders arrive for G20",
-      "source": "Guardian US",
-      "publishedAt": 1797209381000,
-      "topic": "Cyber",
-      "url": "https://www.theguardian.com/us-news/2026/dec/13/ai-leaders-g20-meeting-miami-cyberattacks",
-      "country": "United States",
-      "region": "Americas",
-      "city": "Miami",
-      "division": "Florida",
-      "lat": 25.77427,
-      "lon": -80.19366,
-      "precision": "city"
-    },
-    {
-      "slug": "bfdefa97f6ce080b397bbcc7d2be23183daa181af78b05c08e26175c209ff231",
-      "title": "Iran war live: IRGC claims Kuwait attack; Trump says US may go on offensive",
-      "source": "Al Jazeera",
-      "publishedAt": 1797206400000,
-      "topic": "Conflict",
-      "url": "https://www.aljazeera.com/news/liveblog/2026/12/14/iran-war-live-araghchi-urges-talks-houthis-fire-four-missiles-at-marib?traffic_source=rss"
-    },
-    {
-      "slug": "5fe4014ef66a59b38193e9ac279c1a56e93ee81a06c149f1a16544a755d2e165",
-      "title": "Indonesia military helicopter crash kills six soldiers, injures another",
-      "source": "Al Jazeera",
-      "publishedAt": 1797199235000,
-      "topic": "Disasters",
-      "url": "https://www.aljazeera.com/news/2026/12/13/indonesia-military-helicopter-crash-kills-six-soldiers-injures-another?traffic_source=rss",
-      "country": "Indonesia",
+      "url": "https://www.kyivpost.com/opinion/92857",
+      "country": "Iran",
       "region": "Asia"
     },
     {
-      "slug": "91636945b551ff2b3f4b865d79c4015fc1ad67870f6c1ad941c0aa776bb884d2",
-      "title": "About 40 Indian miners trapped after explosion in coal mine",
-      "source": "France 24",
-      "publishedAt": 1797196038000,
+      "slug": "ef1718189187191c8e5e57490ff6eee17961ec2913097108a47ab546fbe81d5d",
+      "title": "Aston Martin Formula One team cuts ties with attack drone maker Ondas",
+      "source": "Japan Times",
+      "publishedAt": 1797229740000,
+      "topic": "Violence",
+      "url": "https://www.japantimes.co.jp/sports/2026/12/14/more-sports/aston-martin-drone-mak/"
+    },
+    {
+      "slug": "0543a386ff5f27bf8e9b7aaff308393c0988e5deae4c183947388c426aaef913",
+      "title": "Aircraft Plant in Russia’s Taganrog Reportedly Struck by Drones, Missiles",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797227280000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92862",
+      "country": "Russia",
+      "region": "Europe",
+      "city": "Taganrog",
+      "division": "Rostov",
+      "lat": 47.23617,
+      "lon": 38.89688,
+      "precision": "city"
+    },
+    {
+      "slug": "c4090e975aba3986eefdc341b151331d9a0639ff114fcf421d3d5de3247369a7",
+      "title": "China’s deadliest earthquake of 2026 kills dozens in Gansu province",
+      "source": "Japan Times",
+      "publishedAt": 1797225720000,
       "topic": "Disasters",
-      "url": "https://www.france24.com/en/asia-pacific/20261213-about-40-indian-miners-trapped-after-explosion-in-coal-mine",
-      "country": "India",
+      "url": "https://www.japantimes.co.jp/news/2026/12/14/asia-pacific/earthquake-in-northwest-china/",
+      "country": "China",
       "region": "Asia",
-      "division": "West Bengal",
+      "division": "Gansu",
       "precision": "region",
-      "lat": 23.497221581632658,
-      "lon": 88.1336516836735
+      "lat": 36.27986186046513,
+      "lon": 103.36772325581396
+    },
+    {
+      "slug": "13875507f6bc11217a42044f242ba017290a5033065a5041f155e3a8ce2b4d99",
+      "title": "General Staff confirms Ukrainian attack on Russian Taganrog drone factory",
+      "source": "The Kyiv Independent",
+      "publishedAt": 1797225382000,
+      "topic": "Violence",
+      "url": "https://kyivindependent.com/large-fire-reported-in-russias-taganrog-amid-ukrainian-drone-attack/",
+      "country": "Russia",
+      "region": "Europe",
+      "city": "Taganrog",
+      "division": "Rostov",
+      "lat": 47.23617,
+      "lon": 38.89688,
+      "precision": "city"
+    },
+    {
+      "slug": "4b54898742eccd89292f628e7bf0adbd0b469afcb3336bfbfa341e383c6e7e83",
+      "title": "UK-made munition apparently used in deadly Saudi airstrike on Yemen",
+      "source": "Guardian World",
+      "publishedAt": 1797224425000,
+      "topic": "Conflict",
+      "url": "https://www.theguardian.com/world/2026/dec/14/uk-made-munition-apparently-used-in-deadly-saudi-airstrike-on-yemen"
+    },
+    {
+      "slug": "90abc29833f9849635919a8ba8f819e34ab5d2dbd9599f3468d7fc8792948990",
+      "title": "LDP loses 14 seats in Ibaraki assembly election",
+      "source": "Japan Times",
+      "publishedAt": 1797220860000,
+      "topic": "Politics",
+      "url": "https://www.japantimes.co.jp/news/2026/12/14/japan/politics/japan-ldp-loss-local-election/",
+      "country": "Japan",
+      "region": "Asia",
+      "division": "Ibaraki",
+      "precision": "region",
+      "lat": 36.21278428571429,
+      "lon": 140.25310285714286
+    },
+    {
+      "slug": "1763bbc3c2771aef15dd270a1d9c2fc24ed2d98a35b0faaeb73e0b2965a95240",
+      "title": "Earthquake kills 62, injures 129 in China&#039;s freezing northwest",
+      "source": "CNA",
+      "publishedAt": 1797212340000,
+      "topic": "Disasters",
+      "url": "https://www.channelnewsasia.com/east-asia/dead-injured-earthquake-northwest-china-gansu-6713961",
+      "country": "China",
+      "region": "Asia"
+    },
+    {
+      "slug": "e75dce6cbf4e45a1ed0f973ae947526dbfe2c5c5c36dbd1a98d09b3132d3e5dc",
+      "title": "Police respond to report of active shooter at Indiana shopping mall, later say no ’imminent threat’",
+      "source": "The Hindu",
+      "publishedAt": 1797209807000,
+      "topic": "Violence",
+      "url": "https://www.thehindu.com/news/international/police-respond-to-report-of-active-shooter-at-indiana-shopping-mall-later-say-no-imminent-threat/article71812605.ece",
+      "country": "United States",
+      "region": "Americas",
+      "division": "Indiana",
+      "precision": "region",
+      "lat": 40.16359960227273,
+      "lon": -86.24675562499999
+    },
+    {
+      "slug": "2c66cc9486967a083066cbf9e80df10d693628bd3c9e61fb982030b2191348ad",
+      "title": "Ukraine War News Today - Top Stories and Breaking Updates from Kyiv Post",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797202800000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/thread/92850",
+      "country": "Ukraine",
+      "region": "Europe"
     },
     {
       "slug": "f7e0c6c002ad97d7baefc10fa7d8b3f6d2060d75d6186d316e19a34fd34fc627",
@@ -201,9 +1202,25 @@
       "precision": "city"
     },
     {
+      "slug": "9c758f0c42dd93b6a773f6cc4aaa2313fdac8968684c0c894d9682cf7574569a",
+      "title": "Ukraine strikes one of Russia's largest synthetic rubber plants supplying raw materials for Iskander missiles, General Staff confirms",
+      "source": "The Kyiv Independent",
+      "publishedAt": 1797194899000,
+      "topic": "Conflict",
+      "url": "https://kyivindependent.com/fire-erupts-at-russian-chemical-plant-in-voronezh-oblast-after-drone-strike-media-reports/"
+    },
+    {
+      "slug": "efdf90fb2c3585d12f5044b3229f180dba733aa49310cafa378dfe32323b7197",
+      "title": "Hamas says new Israel FM's empathy a bid to ‘whitewash’ Gaza war",
+      "source": "The Hindu",
+      "publishedAt": 1797191962000,
+      "topic": "Conflict",
+      "url": "https://www.thehindu.com/news/international/hamas-says-new-israel-fms-empathy-a-bid-to-whitewash-gaza-war/article71811822.ece"
+    },
+    {
       "slug": "f54855ddb53dff333c6c336c2d5ef99eeccc29e8531b487111811d81dda01798",
-      "title": "Family of chef killed in NYC subway attack calls for unity as rallies honour him across US",
-      "source": "BBC World",
+      "title": "Family of chef killed in attack on NYC subway calls for unity",
+      "source": "BBC US & Canada",
       "publishedAt": 1797189738000,
       "topic": "Violence",
       "url": "https://www.bbc.co.uk/news/articles/c9n70n1j32m6o",
@@ -216,19 +1233,40 @@
       "precision": "city"
     },
     {
-      "slug": "10f6498cbef06fb4896b7d8fd654862db202aae0254cd01c2b8f85d83346183b",
-      "title": "Woman killed by off-duty US border patrol officer was a paraeducator and mother",
-      "source": "Guardian World",
-      "publishedAt": 1797189475000,
+      "slug": "3d182c807437487b35a84a1664c4f1056e69b3dd0213d8c97509cd2fdb638a8a",
+      "title": "Eisenkot orders continuation of Gaza assassination campaign",
+      "source": "The New Arab",
+      "publishedAt": 1797184824000,
       "topic": "Violence",
-      "url": "https://www.theguardian.com/us-news/2026/dec/13/woman-killed-off-duty-border-patrol-officer-san-francisco",
-      "country": "United States",
-      "region": "Americas",
-      "city": "San Francisco",
-      "division": "California",
-      "lat": 37.77493,
-      "lon": -122.41942,
-      "precision": "city"
+      "url": "https://www.newarab.com/news/eisenkot-orders-continuation-gaza-assassination-campaign",
+      "country": "Palestine",
+      "region": "Asia"
+    },
+    {
+      "slug": "53489f657889c95ad571ac72a7fc9197bacf6d17e49d7aae2c0079676c9a3ad7",
+      "title": "New Israel FM vows to end ‘settler terrorism’, says Palestinian state unlikely in coming years",
+      "source": "The Hindu",
+      "publishedAt": 1797184441000,
+      "topic": "Violence",
+      "url": "https://www.thehindu.com/news/international/new-israel-fm-vows-to-address-palestinian-suffering-pm-eisenkot-launches-probe-on-october-7-attacks/article71810850.ece",
+      "country": "Israel",
+      "region": "Asia"
+    },
+    {
+      "slug": "2e96ee90cb3199a013921f63c6c2205ef4528467f514d2906389996eba7a2d62",
+      "title": "Netanyahu wants 'civil war' amid far-right protests, MK warns",
+      "source": "The New Arab",
+      "publishedAt": 1797182289000,
+      "topic": "Civil unrest",
+      "url": "https://www.newarab.com/news/netanyahu-wants-civil-war-amid-far-right-protests-mk-warns"
+    },
+    {
+      "slug": "fd6adb6af3c1126a82050d16902b90a819415c8ca0e8646b741e6f75d5d25283",
+      "title": "South Lebanon 'truce' could collapse any moment: Israel military",
+      "source": "The New Arab",
+      "publishedAt": 1797179006000,
+      "topic": "Conflict",
+      "url": "https://www.newarab.com/news/south-lebanon-truce-could-collapse-any-moment-israel-military"
     },
     {
       "slug": "ca39f70fd22f555da2a2b3164b7688ba2516330d5cedafadab380b6a143694c1",
@@ -246,6 +1284,41 @@
       "precision": "city"
     },
     {
+      "slug": "4066a83f1e92bc999699f8919cfea8c8668818bc8be4c395dde708cbeb55f5df",
+      "title": "Houthis say Saudi strike killed 6 children",
+      "source": "The Hindu",
+      "publishedAt": 1797177158000,
+      "topic": "Violence",
+      "url": "https://www.thehindu.com/news/international/houthis-say-saudi-strike-killed-6-children/article71811466.ece",
+      "country": "Saudi Arabia",
+      "region": "Asia"
+    },
+    {
+      "slug": "070ecb75504a4fe62bdc516a626ce3706c1f1abde960b14b4331e0478b1fe077",
+      "title": "Syrian security force member killed in operation against IS",
+      "source": "The New Arab",
+      "publishedAt": 1797175630000,
+      "topic": "Violence",
+      "url": "https://www.newarab.com/news/syrian-security-force-member-killed-operation-against",
+      "country": "Syria",
+      "region": "Asia",
+      "city": "Aleppo",
+      "division": "Aleppo",
+      "lat": 36.20124,
+      "lon": 37.16117,
+      "precision": "city"
+    },
+    {
+      "slug": "3532fb823cd64ad3105af593c32c0bffcda3d60fb226cfaa4b31e873f428519b",
+      "title": "‘Enormous Potential’: How Ukraine’s National Operetta Keeps Culture Alive During War",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797174060000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92694",
+      "country": "Ukraine",
+      "region": "Europe"
+    },
+    {
       "slug": "fecdcd26942590b2802f5e2443572176f621d33a1ebe670fb993dc7f512bd8c1",
       "title": "Demonstrators rally across the US to honor Chinese American chef killed in subway attack – video",
       "source": "Guardian US",
@@ -254,6 +1327,38 @@
       "url": "https://www.theguardian.com/us-news/video/2026/dec/13/demonstrators-rally-across-the-us-to-honor-chinese-american-chef-killed-in-subway-attack-video",
       "country": "United States",
       "region": "Americas"
+    },
+    {
+      "slug": "7d77f5e34714bca52f93e8577211dea4b3a00ab79777fdacac8f04b43ba712fa",
+      "title": "German Facility Producing Ukrainian ‘Bars’ Drones Targeted by Cyberattack",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797172440000,
+      "topic": "Cyber",
+      "url": "https://www.kyivpost.com/post/92832"
+    },
+    {
+      "slug": "6e8babefdd9aae270a96ad2b12b287a3bf5852bc346023144d982fb96dc9e76c",
+      "title": "Ukraine’s Zelensky Urges Allies Not to Ignore Intensifying Russian Attacks",
+      "source": "The Moscow Times",
+      "publishedAt": 1797169393000,
+      "topic": "Violence",
+      "url": "https://www.themoscowtimes.com/2026/12/13/ukraines-zelensky-urges-allies-not-to-ignore-intensifying-russian-attacks-a812515",
+      "country": "Ukraine",
+      "region": "Europe"
+    },
+    {
+      "slug": "3ba4f954e13763c601bd90030d47bdd23056e45c318ed4d274bf539c09d6005b",
+      "title": "Indonesia military helicopter crash kills six",
+      "source": "CNA",
+      "publishedAt": 1797168300000,
+      "topic": "Disasters",
+      "url": "https://www.channelnewsasia.com/asia/indonesia-helicopter-crash-military-kills-six-6713311",
+      "country": "Indonesia",
+      "region": "Asia",
+      "division": "West Java",
+      "precision": "region",
+      "lat": -7.097570531914895,
+      "lon": 107.83605244680852
     },
     {
       "slug": "57d44736536105fa5c0bf2754d2db573144bf0aa0f84c36d4c188fdf852874fe",
@@ -270,18 +1375,108 @@
       "lon": 64.236758
     },
     {
-      "slug": "de16b3d75518077a51495c9937035b052398bbad17f46a3514515042907e7e8f",
-      "title": "Protest against Israel's new government leads to arrests",
-      "source": "NPR",
-      "publishedAt": 1797162747000,
-      "topic": "Civil unrest",
-      "url": "https://www.npr.org/2026/12/13/nx-s1-6077374/protest-against-israels-new-government",
-      "country": "Israel",
-      "region": "Asia",
-      "division": "Tel Aviv",
-      "precision": "region",
-      "lat": 32.08217199999999,
-      "lon": 34.81343866666666
+      "slug": "2f9cf1cd9b4c2ab58ffa84689385d4240c2dda1669f3c725d542c6b6fb13acf9",
+      "title": "Poland Urges NATO Solidarity on Shooting Down Russian Missiles Over Ukraine",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797164340000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92838"
+    },
+    {
+      "slug": "9786c91a8684557d484ee7c0ce76016f53d872cc1c156cc5f2bbdc61e19556cb",
+      "title": "‘I’m Taking a Breather, but Still Fighting’: Eulogy for a Known Soldier",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797162720000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/opinion/92714"
+    },
+    {
+      "slug": "8a4a2883588784eb0a21f7c044d499f64936e72098c00e1ff20c5fb9ebcc8e7d",
+      "title": "Russia Launched 1,740 Drones, Over 80 Missiles in Past Week, Zelensky Says",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797157860000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92834",
+      "country": "Russia",
+      "region": "Europe"
+    },
+    {
+      "slug": "a5eb14ebca095f45d20a4b5302fd45ddb245da35f807bdf59e6bf431b8d128b4",
+      "title": "Ukraine Is Making Progress in Addressing the Issue of Missing Persons, Despite War Challenges",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797155460000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92843",
+      "country": "Ukraine",
+      "region": "Europe"
+    },
+    {
+      "slug": "bfcc0f3dd58861e53f015afd48b9a1a8fc5c75da9d75490d6c51baaee7bb9176",
+      "title": "Milwaukee mosque leaders hail sacrifice of man killed by gunman",
+      "source": "The New Arab",
+      "publishedAt": 1797155405000,
+      "topic": "Violence",
+      "url": "https://www.newarab.com/news/milwaukee-mosque-leaders-hail-sacrifice-man-killed-gunman",
+      "country": "United States",
+      "region": "Americas",
+      "city": "Milwaukee",
+      "division": "Wisconsin",
+      "lat": 43.0389,
+      "lon": -87.90647,
+      "precision": "city"
+    },
+    {
+      "slug": "cf6f89bf8fccecc2b2c45c69e15e8bf83847927d59826ab93de0b2bdfe3e05f7",
+      "title": "Putin Says Russia Has Put Sarmat Nuclear Missile Into Operational Service – TASS",
+      "source": "The Moscow Times",
+      "publishedAt": 1797153572000,
+      "topic": "Conflict",
+      "url": "https://www.themoscowtimes.com/2026/12/13/putin-says-russia-has-put-sarmat-nuclear-missile-into-operational-service-tass-a812514",
+      "country": "Russia",
+      "region": "Europe"
+    },
+    {
+      "slug": "38179d6fee17bfd78c7f2b26b30f0b49e77182a11f7e8e1722915a09a5057a9f",
+      "title": "Belgian Government Resigns Аfter Budget Talks Fail",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797153000000,
+      "topic": "Politics",
+      "url": "https://www.kyivpost.com/post/92820"
+    },
+    {
+      "slug": "9f9e65fbd259c9cf64ef73991337cdffba3a945fc00c797e0f2974d5e7b288c5",
+      "title": "Russia Used Oleshky Humanitarian Truce to Move Weapons, Boosting Kherson Attacks by 30%",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797149760000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92822",
+      "country": "Russia",
+      "region": "Europe"
+    },
+    {
+      "slug": "678878290a2a7636fffd78ff5cd0e8cc9d5cabbb4d97a1e13276c887ec7da6f4",
+      "title": "‘Drop Shorts’ – Russian Cruise Missiles Failed to Reach Ukraine on Saturday",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797144900000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92814",
+      "country": "Ukraine",
+      "region": "Europe"
+    },
+    {
+      "slug": "bb289da6fbf4ef8010902dd6e83c46d7709952a77f113e9ff2baf9a1d3dac6e2",
+      "title": "Trump Told Zelensky to ‘Go to Moscow’ and Signaled No New Patriot Missiles – FT",
+      "source": "The Kyiv Post",
+      "publishedAt": 1797143280000,
+      "topic": "Conflict",
+      "url": "https://www.kyivpost.com/post/92815",
+      "country": "Russia",
+      "region": "Europe",
+      "city": "Moscow",
+      "division": "Moscow",
+      "lat": 55.75222,
+      "lon": 37.61556,
+      "precision": "city"
     },
     {
       "slug": "69e168621df9b11b8fb1f7cf595951690b1f2ecf862332d9ac12cbfb02b60f4f",
@@ -292,119 +1487,12 @@
       "url": "https://thehackernews.com/2026/12/china-linked-hackers-use-nepal-tibet.html"
     },
     {
-      "slug": "5f64d785dec8f778f9057606db4cb2f4ab4c7a32fa53a6dfdc94d3663f6538ef",
-      "title": "What we know about the deadly shooting at an Islamic centre in Milwaukee",
-      "source": "BBC US & Canada",
-      "publishedAt": 1797105943000,
-      "topic": "Violence",
-      "url": "https://www.bbc.co.uk/news/articles/cjy5xd7173v7o",
-      "country": "United States",
-      "region": "Americas",
-      "city": "Milwaukee",
-      "division": "Wisconsin",
-      "lat": 43.0389,
-      "lon": -87.90647,
-      "precision": "city"
-    },
-    {
-      "slug": "2aacc0ee1dba9b1c65893cd0757e29cd6aa6ec8d381e2780eaa68cc2fca21f28",
-      "title": "Serbia explosion survivors describe waking to screams and blasts rocking homes",
-      "source": "BBC World",
-      "publishedAt": 1797104203000,
-      "topic": "Violence",
-      "url": "https://www.bbc.co.uk/news/articles/crjeqjz25z27o",
-      "country": "Serbia",
-      "region": "Europe",
-      "city": "Barič",
-      "division": "Central Serbia",
-      "lat": 44.6507,
-      "lon": 20.25941,
-      "precision": "city"
-    },
-    {
-      "slug": "a2f5dd471adbd44c7ab3449df35968f8b1d5c71b9b70bd75a3183e33d3c9c33c",
-      "title": "Belgium's prime minister resigns after failed budget negotiations",
-      "source": "BBC World",
-      "publishedAt": 1797102184000,
+      "slug": "a45ac2d09f9baf89a0eb25948312181614071ea5baaa3667b73de1f44b0475ff",
+      "title": "UK draws up retaliation plans against Argentina over Falklands oil sanctions",
+      "source": "MercoPress",
+      "publishedAt": 1797127800000,
       "topic": "Politics",
-      "url": "https://www.bbc.co.uk/news/articles/c9772g3v4ng6o",
-      "country": "Belgium",
-      "region": "Europe"
-    },
-    {
-      "slug": "1db77c3fa3da46a5080cdd4ba3ddf82c92652f3a3cf3d71cd10dee1b10d8a667",
-      "title": "Senate passes funding bill to avert US government shutdown",
-      "source": "BBC US & Canada",
-      "publishedAt": 1797100531000,
-      "topic": "Politics",
-      "url": "https://www.bbc.co.uk/news/articles/cwj0538ngd21o",
-      "country": "United States",
-      "region": "Americas"
-    },
-    {
-      "slug": "5c6824066ad9658c236c64c31692faa391bca1622b80ba022ba611448311fada",
-      "title": "EVE Online data breach exposes players' real-world identities",
-      "source": "BleepingComputer",
-      "publishedAt": 1797097856000,
-      "topic": "Cyber",
-      "url": "https://www.bleepingcomputer.com/news/security/eve-online-data-breach-exposes-players-real-world-identities/"
-    },
-    {
-      "slug": "e0290eed5f19314d957e1c7e6e7cf570df73484b824256251343d6b54ebb3d05",
-      "title": "Gaza baby saved by C-section after Israeli airstrike kills mother",
-      "source": "Guardian World",
-      "publishedAt": 1797093324000,
-      "topic": "Conflict",
-      "url": "https://www.theguardian.com/world/2026/dec/12/gaza-baby-saved-by-c-section-after-israeli-airstrike-kills-mother"
-    },
-    {
-      "slug": "ae974a2158d68d1270d254452e49d3a3c996eb818bb5aa063ad8fd1406503ed9",
-      "title": "AI-powered cyberattacks can be disrupted by Tetris, Breakout",
-      "source": "BleepingComputer",
-      "publishedAt": 1797088614000,
-      "topic": "Cyber",
-      "url": "https://www.bleepingcomputer.com/news/security/ai-powered-cyberattacks-can-be-disrupted-by-tetris-breakout/"
-    },
-    {
-      "slug": "bba42cd43b33ea3ca7f4bda497d843c2758286b5f0b1a4872503369154436241",
-      "title": "One person killed in 'targeted attack on Muslim community' at Milwaukee mosque",
-      "source": "BBC US & Canada",
-      "publishedAt": 1797085298000,
-      "topic": "Violence",
-      "url": "https://www.bbc.co.uk/news/articles/cq4gnd3v81dro",
-      "country": "United States",
-      "region": "Americas",
-      "city": "Milwaukee",
-      "division": "Wisconsin",
-      "lat": 43.0389,
-      "lon": -87.90647,
-      "precision": "city"
-    },
-    {
-      "slug": "15777dabaecf73c1b0c898bac9704b7a44567670d298f6f46e1bd905803ccaa1",
-      "title": "Mobile Apps Are on the Front Line of Financial Cybercrime",
-      "source": "BleepingComputer",
-      "publishedAt": 1797084619000,
-      "topic": "Cyber",
-      "url": "https://www.bleepingcomputer.com/news/security/mobile-apps-are-on-the-front-line-of-financial-cybercrime/"
-    },
-    {
-      "slug": "fb38fcd8510a602e7fa658d1514b830b05a46e78d36bb6b033efc19c0479051f",
-      "title": "Bringing war-torn Gaza’s historic Firas Market back to life",
-      "source": "UN News",
-      "publishedAt": 1797076800000,
-      "topic": "Conflict",
-      "url": "https://news.un.org/feed/view/en/story/2026/12/1168987",
-      "country": "Palestine",
-      "region": "Asia"
-    },
-    {
-      "slug": "483f937385b5f7fd4d1c8c2382854e6b281c6bb4cf4a6f2953fb41835bfa3db7",
-      "title": "NemesIIS Hackers Use ARTEX AI to Hunt for ASP.NET Keys That Could Preserve Post-Patch Access",
-      "source": "The Hacker News",
-      "publishedAt": 1797070206000,
-      "topic": "Cyber",
-      "url": "https://thehackernews.com/2026/12/nemesiis-hackers-use-artex-ai-to-hunt.html"
+      "url": "https://en.mercopress.com/2026/12/13/uk-draws-up-retaliation-plans-against-argentina-over-falklands-oil-sanctions"
     }
   ]
 }

@@ -162,14 +162,13 @@ test("grouped coverage retains the best supported location",()=>{
  assert.equal(event.sourceCount,2);
  assert.equal(groupCoverage([b,{...b,division:"Sichuan"}]).length,2);
 });
-test("regional sources merge only for private review and preserve the core when URLs match",async t=>{
+test("regional sources preserve the core when private monitor URLs match",async t=>{
   const regional=require("./regional.cjs").createRegional(":memory:");
   t.after(()=>regional.close());
   const sources=require("./regional.json");
-  const {deskFeeds,feeds:publicFeeds}=require("./feeds.cjs");
+  const {deskFeeds}=require("./feeds.cjs");
   assert.equal(sources.length,16);
   assert.equal(new Set([...deskFeeds,...sources].map(f=>f[1])).size,32);
-  assert.equal(publicFeeds.length,11);
   t.mock.method(globalThis,"fetch",async address=>{
     const feed=sources.find(f=>f[1]===address);
     return new Response(rss(item("https://"+feed[2]+"/report","Earthquake disrupts city&#8217;s power")));
@@ -185,4 +184,25 @@ test("regional sources merge only for private review and preserve the core when 
   assert.equal(merged.reports.length,16);
   assert.equal(merged.reports.filter(r=>r.regional).length,15);
   assert.equal(merged.publishing.recent.length,0);
+});
+test("public collector uses the publisher roster, isolates failures and shares simultaneous refreshes",async t=>{
+  const {publishingFeeds}=require("./feeds.cjs");
+  const {collect}=require("./public.cjs");
+  const calls=[];
+  t.mock.method(globalThis,"fetch",async address=>{
+    calls.push(address);
+    const [name,,host]=publishingFeeds.find(f=>f[1]===address);
+    if(name==="NPR")return new Response("",{status:503});
+    if(name==="USGS")return Response.json({type:"FeatureCollection",features:[]});
+    return new Response(rss(item("https://"+host+"/news","Earthquake disrupts city&#8217;s power")));
+  });
+  const [result,second]=await Promise.all([collect(),collect()]);
+  assert.deepEqual(calls,publishingFeeds.map(f=>f[1]));
+  assert.equal(result,second);
+  assert.equal(result.total,32);
+  assert.equal(result.healthy,31);
+  for(const source of ["BBC World","CNA","Dawn","The Kyiv Independent"]){
+    assert.ok(result.reports.some(r=>r.source===source && r.title.includes("city’s")));
+  }
+  assert.ok(result.reports.every(r=>!("summary" in r || "evidence" in r || "seen" in r)));
 });
