@@ -1,0 +1,117 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { classify, parse, feeds } = require("./feeds.cjs");
+const { createStore } = require("./store.cjs");
+const now = Date.now();
+const item = (link, title = "Peace talks resume", at = now) =>
+  "<item><title><![CDATA[" +
+  title +
+  "]]></title><link>" +
+  link +
+  "</link><pubDate>" +
+  new Date(at).toUTCString() +
+  "</pubDate></item>";
+const rss = (items) =>
+  "<rss><channel><ttl>15</ttl>" + items + "</channel></rss>";
+const url = "https://www.bbc.com/story";
+test("rejects foreign links, executable URLs, future dates and old news", () => {
+  const bad = [
+    "javascript:alert(1)",
+    "https://bbc.com.evil.example/",
+    "https://www.bbc.com@evil.example/",
+    "http://bbc.com/",
+    "not-a-url",
+  ];
+  const { rows, ttl } = parse(
+    rss(
+      bad.map((s) => item(s)).join("") +
+        item(url, undefined, now + 3600000) +
+        item(url, undefined, now - 49 * 3600000) +
+        item(url),
+    ),
+    feeds[0],
+    now,
+  );
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].url, url);
+  assert.equal(ttl, 15);
+});
+test("rejects DTDs and malformed RSS", () => {
+  for (const xml of [
+    "<!DOCTYPE rss>" + rss(item(url)),
+    "<rss>",
+    "<html></html>",
+  ])
+    assert.throws(() => parse(xml, feeds[0]));
+});
+test("normalizes links and filters anniversary items", () => {
+  const { rows } = parse(
+    rss(item(url + "?utm_source=mail#part") + item(url + "?at_campaign=RSS")),
+    feeds[0],
+  );
+  assert.equal(rows[0].id, rows[1].id);
+  assert.equal(classify("Anniversary of mall shooting"), null);
+  assert.equal(classify("Protesters gather in capital"), "Protests");
+  assert.equal(classify("Prime minister resigns"), "Politics");
+  assert.equal(classify("Earthquake shuts down roads"), "Disasters");
+  assert.equal(classify("Cyberattack disrupts service"), "Infrastructure");
+  assert.equal(classify("Shooting under investigation"), "Violence");
+  assert.equal(classify("Ceasefire announced"), "Conflict");
+});
+test("a corrected headline replaces its previous version and retains first detection", () => {
+  const store = createStore(":memory:");
+  try {
+    const feed = feeds[0],
+      name = feed[0];
+    const first = parse(rss(item(url) + item(url)), feed);
+    store.record(name, first, {}, now);
+    store.record(
+      name,
+      parse(rss(item(url, "Peace talks delayed")), feed),
+      store.snapshot().feeds[0],
+      now + 1,
+    );
+    store.record(name, null, store.snapshot().feeds[0], now + 2);
+    const { reports, feeds: s } = store.snapshot();
+    assert.equal(reports.length, 1);
+    assert.equal(reports[0].title, "Peace talks delayed");
+    assert.equal(reports[0].seen, now);
+    assert.equal(reports[0].changed, now + 1);
+    assert.equal(s[0].next, now + 2 + 15 * 60000);
+  } finally {
+    store.close();
+  }
+});
+
+test("one failed publisher cannot stop the others or cause a tight retry loop", async (t) => {
+  const store = createStore(":memory:");
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async (address) => {
+    calls++;
+    if (address === feeds[0][1]) return new Response("", {status: 503});
+    const domain = feeds.find(f => f[1] === address)[2];
+    return new Response(rss(item("https://" + domain + "/story")));
+  });
+  try {
+    await store.scan();
+    const result = store.snapshot();
+    assert.equal(result.feeds[0].error, "HTTP 503");
+    assert.ok(result.feeds[0].next > Date.now());
+    assert.equal(result.feeds.filter(f => f.success).length, feeds.length - 1);
+    assert.ok(result.reports.length > 0);
+    await store.scan();
+    assert.equal(calls, feeds.length);
+  } finally { store.close(); }
+});
+
+test("conditional requests use the previous publisher validators", async (t) => {
+  const { fetchFeed } = require("./feeds.cjs");
+  t.mock.method(globalThis, "fetch", async (address, options) => {
+    assert.equal(options.headers["If-None-Match"], '"previous"');
+    assert.equal(options.headers["If-Modified-Since"], "Sun, 13 Dec 2026 00:00:00 GMT");
+    return new Response(null, { status: 304 });
+  });
+  assert.equal(await fetchFeed(feeds[0], {
+    etag: '"previous"', modified: "Sun, 13 Dec 2026 00:00:00 GMT",
+  }), null);
+});

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Fault Line | Private review</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0d1116;
+        color: #eef0ed;
+        font:
+          14px system-ui,
+          sans-serif;
+      }
+      header {
+        border-bottom: 1px solid #343a43;
+        background: #11161c;
+      }
+      header div,
+      main {
+        max-width: 1220px;
+        margin: auto;
+        padding: 20px 4vw;
+      }
+      header div,
+      nav,
+      .meta,
+      .source {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      b {
+        font: 800 23px Arial;
+        letter-spacing: -1px;
+      }
+      b span {
+        color: #ff514b;
+      }
+      header small {
+        margin-left: auto;
+      }
+      small,
+      p,
+      .meta,
+      .source {
+        color: #aebbc9;
+      }
+      p {
+        line-height: 1.6;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 12px 0 4px;
+        letter-spacing: -0.6px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0 0 14px;
+      }
+      nav {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 22px 0 18px;
+      }
+      select,
+      input,
+      button {
+        font: inherit;
+        color: inherit;
+        background: #19212b;
+        border: 1px solid #38434f;
+        border-radius: 6px;
+        padding: 9px;
+        max-width: 100%;
+      }
+      select,
+      button {
+        cursor: pointer;
+      }
+      input {
+        flex: 1;
+        min-width: 125px;
+      }
+      section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 275px;
+        gap: 30px;
+      }
+      aside {
+        background: #151b23;
+        align-self: start;
+        padding: 18px;
+        border: 1px solid #293441;
+        border-radius: 9px;
+      }
+      .source {
+        margin: 14px 0;
+        justify-content: space-between;
+        font-size: 13px;
+      }
+      .source span {
+        color: #7ddaba;
+      }
+      article {
+        position: relative;
+        padding: 17px 0;
+        border-top: 1px solid #2a333e;
+      }
+      article a {
+        color: #f2f1eb;
+        display: block;
+        text-decoration: none;
+        font-size: 17px;
+        line-height: 1.4;
+        font-weight: 560;
+        margin: 8px 0;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .meta {
+        font-size: 12px;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .topic {
+        color: #f4bd81;
+      }
+      .meta button {
+        padding: 4px 9px;
+        font-size: 12px;
+        margin-left: auto;
+      }
+      .meta button + button {
+        margin-left: 0;
+      }
+      summary {
+        cursor: pointer;
+        color: #a8bdd6;
+        font-size: 13px;
+      }
+      details a {
+        font-size: 14px;
+        margin: 12px 0 0 12px;
+      }
+      #notice,
+      .error {
+        color: #ffad9b !important;
+      }
+      #stats {
+        font-variant-numeric: tabular-nums;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid #35414d;
+      }
+      button:hover {
+        border-color: #899aaf;
+      }
+      @media (max-width: 800px) {
+        section {
+          display: flex;
+          flex-direction: column;
+        }
+        aside {
+          width: 100%;
+        }
+        header div {
+          gap: 8px;
+        }
+        header small {
+          font-size: 10px;
+        }
+        b {
+          font-size: 19px;
+        }
+        .meta button {
+          margin-left: 0;
+        }
+        nav > * {
+          flex: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <b>FAULT <span>/</span> LINE</b> Private review
+        <small>Publishing off</small>
+      </div>
+    </header>
+    <main>
+      <h1>Incoming reports</h1>
+      <p id="stats">Checking feeds…</p>
+      <div id="notice" role="status"></div>
+      <nav>
+        <select id="view" aria-label="Queue">
+          <option value="queue">Candidates</option>
+          <option value="saved">Saved</option>
+          <option value="dismissed">Dismissed</option>
+          <option value="all">All articles</option>
+        </select>
+        <select id="period" aria-label="Time">
+          <option value="1">Last hour</option>
+          <option value="6">Last 6h</option>
+          <option value="24" selected>Last 24h</option>
+          <option value="48">Last 48h</option>
+        </select>
+        <select id="topic" aria-label="Topic">
+          <option value="">All topics</option></select
+        ><select id="order" aria-label="Order">
+          <option value="published">Latest published</option>
+          <option value="seen">Latest detected</option></select
+        ><input
+          id="search"
+          type="search"
+          aria-label="Search"
+          placeholder="Search headlines or sources"
+        />
+      </nav>
+      <section>
+        <div id="items"></div>
+        <aside>
+          <h2 id="health">Sources</h2>
+          <div id="sources"></div>
+          <hr />
+          <p id="next"></p>
+          <p>
+            Headlines come from publishers. Keyword matches and suggested groups
+            are unverified. Open the original articles to review them.
+          </p>
+          <p>
+            First detection includes the initial import. Times are UTC. Save and
+            dismiss apply to individual links in this browser. This view covers
+            the last 48 hours.
+          </p>
+        </aside>
+      </section>
+    </main>
+    <script src="/review.js"></script>
+  </body>
+</html>

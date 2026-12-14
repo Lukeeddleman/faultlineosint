@@ -1,10 +1,18 @@
 # Fault Line · Monitor preview
 
-An interactive static prototype. All fifteen reports, timestamps and source descriptions are fictional. No live ingestion, automated verification, publishing or credentials are included. The header clock uses the device's UTC time. Bookmarks are stored per browser.
+The public map is an interactive static prototype. All fifteen reports, timestamps and source descriptions are fictional. The separate local review engine below never writes to the public map. The header clock uses the device's UTC time. Bookmarks are stored per browser.
 
 ## Run locally
 
 Use Node 22 or newer. Run `npm ci` and `npm run build`, then open `public/index.html`. The generated page includes a low-detail offline map, fonts and license notices. Detailed geography requires WebGL and internet access. With Chrome installed, run `npm install --no-save playwright` then `node check.cjs` for desktop and mobile smoke tests with tiles blocked. Run `node detail-check.cjs` for integration tests with live map tiles.
+
+## Local feed monitor
+
+Use Node 24 and run `npm ci` once. Run `npm run monitor` and open http://127.0.0.1:4317 on the same machine. Leave the process running for automatic checks. Stop with Ctrl+C, then restart with the same command. It is not a Windows service. Run `npm run scan` for one check of due feeds or `npm test` for offline tests.
+
+The monitor reads eight English-language RSS feeds from six publishers. It checks every five minutes or the feed TTL, whichever is longer, with conditional requests and backoff after failures. It ingests the most recent 48 hours of available headlines, stores link metadata for 30 days in local SQLite under .faultline, and shows up to 3,000 links in the most recent 48 hours. Detected times include the first import and do not measure event time. Publisher dates may change on revisions. Save and dismiss decisions live in browser storage.
+
+The Candidates view uses headline keywords. All articles includes missed matches. Groups are suggestions based on overlapping words in the same topic within 24 hours. These are not independent verification or a reliable count of events. No AI calls, third-party posting, or public APIs are enabled. Keep the review server bound to loopback. Only the static public directory belongs on Vercel.
 
 ## Vercel
 
