@@ -238,6 +238,9 @@ i,
 .pin:not(.hot, :hover, :focus) span {
   display: none;
 }
+.overview .pin:not(:hover, :focus) span {
+  display: none;
+}
 aside {
   border-left: 1px solid var(--line);
   display: flex;

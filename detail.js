@@ -57,6 +57,18 @@ function positionReports() {
   for (const el of clusters.values()) el.remove();
 }
 
+// Geographic labels appear in stages as the visible area narrows.
+const labelZoom = {
+  place_state: 4,
+  place_city_large: 5,
+  place_city: 6,
+  place_town: 8,
+  place_village: 10,
+  place_suburb: 11,
+  place_other: 12,
+  highway_name_motorway: 9,
+  highway_name_other: 11,
+};
 function restyle(_, style) {
   const fills = {
     water: "#0b131c",
@@ -84,6 +96,7 @@ function restyle(_, style) {
             : "#637283";
       if (l.id === "waterway") p["line-color"] = "#142535";
     }
+    if (l.id === "boundary_state") l.minzoom = Math.max(l.minzoom ?? 0, 4);
     if (l.type === "symbol" && l.layout?.["text-field"]) {
       p["text-color"] = l.id.includes("country")
         ? "#c6d0d8"
@@ -102,7 +115,10 @@ function restyle(_, style) {
         ];
       }
       if (l.id.startsWith("place_country")) {
-        l.minzoom = Math.max(l.minzoom || 0, l.id.endsWith("major") ? 0.3 : 2);
+        l.minzoom = l.id.endsWith("major") ? 0 : 2;
+        l.layout["text-padding"] = 6;
+      } else {
+        l.minzoom = Math.max(l.minzoom ?? 0, labelZoom[l.id] ?? 5);
       }
     }
   }
@@ -169,6 +185,11 @@ function startDetail() {
       detailed = map;
       $("#map").classList.add("vector");
       map.getCanvasContainer().append(points);
+      const updateScale = () => {
+        detail.classList.toggle("overview", map.getZoom() < 4);
+      };
+      updateScale();
+      map.on("zoom", updateScale);
       map.on("move", positionReports);
       let width = detail.clientWidth;
       map.on("resize", () => {

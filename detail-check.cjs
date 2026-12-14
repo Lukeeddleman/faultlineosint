@@ -49,7 +49,16 @@ const { chromium } = require("playwright");
         null,
         { timeout: 30000 },
       );
-    await ready();
+    async function checkOverview() {
+      await ready();
+      await p.waitForTimeout(500);
+      const layers = await p.evaluate(() => [...new Set(detailed.queryRenderedFeatures()
+        .filter(f => f.layer.type === "symbol").map(f => f.layer.id))]);
+      console.log("Overview", p.viewportSize().width, layers);
+      assert.ok(layers.every(id => id.startsWith("place_country")));
+      if (p.viewportSize().width > 800) assert.ok(layers.length);
+    }
+    await checkOverview();
     const start = await p.evaluate(() => detailed.getZoom());
     await p.locator(".cluster").first().click();
     await p.waitForFunction((z) => detailed.getZoom() > z + 0.5, start);
@@ -66,7 +75,7 @@ const { chromium } = require("playwright");
     await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForTimeout(900);
     await p.click("#home");
-    await ready();
+    await checkOverview();
     const a = await p.locator(".maplibregl-ctrl-attrib").boundingBox();
     const l = await p.locator("#legend").boundingBox();
     assert.ok(l.y + l.height < a.y);
