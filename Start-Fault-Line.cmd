@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if /i "%~1"=="--quiet" if exist ".faultline\power.off" exit /b 0
 title Fault Line - Private monitor
 where node >nul 2>nul
 if errorlevel 1 (

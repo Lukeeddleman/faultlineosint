@@ -24,6 +24,11 @@ async function main(action) {
   if (await running() === start) return;
   fs.mkdirSync(dir, { recursive: true });
   if (start) {
+    const off=path.join(dir,"power.off");
+    if(fs.existsSync(off)){
+      fs.writeFileSync(path.join(dir,"resumed"),String(Date.now()));
+      fs.unlinkSync(off);
+    }
     fs.rmSync(stop, { force: true });
     const fd = fs.openSync(log, "a");
     const child = spawn(process.execPath, [path.join(__dirname, "server.cjs"), "--background"], {

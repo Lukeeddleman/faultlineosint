@@ -8,6 +8,12 @@ The site checks every five minutes while visible. Vercel caches responses for fi
 
 Use Node 22 or newer. Run `npm ci` and `npm run build`, then open `public/index.html`. The generated page includes a low-detail offline map, fonts and license notices. Detailed geography requires WebGL and internet access. With Chrome installed, run `npm install --no-save playwright` then `node check.cjs` for desktop and mobile smoke tests with tiles blocked. Run `node detail-check.cjs` for integration tests with live map tiles.
 
+## Windows control panel
+
+Open `Fault Line.pyw` with Python 3 and Tk. Pillow draws the optional icon. Use Add desktop shortcut for a windowed launcher. The panel polls local services and can be closed independently. Power off stops the private monitor and automated posting, skips the quiet sign-in launcher, and unloads only `qwen3-vl:8b-instruct` from Ollama. Other applications using this same model may have to reload it. An in-flight post may still finish. The public site remains available.
+
+Power on checks Ollama and the installed model, starts the monitor and keeps the existing X authorization or pause. Only new stories after resuming are eligible. The model loads on demand. If Ollama alone exits, use Start Ollama. The existing Start-Fault-Line.cmd also clears the power-off state when launched manually.
+
 ## Local feed monitor
 
 On Windows with Node 24, double-click `Start-Fault-Line.cmd` in the repository. The launcher opens the dashboard and exits. The monitor continues in the background after closing the browser and ChatGPT. Run the same file to reopen it or `Stop-Fault-Line.cmd` to stop the background monitor. Logs go to `.faultline/background.log`. The last local review is saved in `.faultline/Fault-Line-Review.html` for offline viewing. Keep both files private.

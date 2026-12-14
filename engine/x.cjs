@@ -58,7 +58,10 @@ function client(access,request=fetch) {
 }
 function mode(){
   try{
+    if(fs.existsSync(path.join(dir,"power.off")))return null;
     const v=JSON.parse(fs.readFileSync(armed,"utf8"));
+    const resumed=path.join(dir,"resumed");
+    if(fs.existsSync(resumed))v.since=Math.max(v.since,Number(fs.readFileSync(resumed,"utf8")));
     if(v.format==="original-v1" && v.handle===expected && /^\d+$/.test(v.id) && Number.isSafeInteger(v.since) && Array.isArray(v.sources))return v;
   }catch{}
   return null;
