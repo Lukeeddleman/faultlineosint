@@ -1,9 +1,9 @@
 const { DatabaseSync } = require("node:sqlite");
-const { deskFeeds:feeds, fetchFeed, classify } = require("./feeds.cjs");
+const { deskFeeds, fetchFeed, classify } = require("./feeds.cjs");
 const minute = 60000;
 const publisher=require("./publisher.cjs");
 const x=require("./x.cjs");
-function createStore(path) {
+function createStore(path,feeds=deskFeeds) {
   const db = new DatabaseSync(path);
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
  CREATE TABLE IF NOT EXISTS reports(id TEXT PRIMARY KEY, title TEXT, url TEXT UNIQUE, source TEXT, topic TEXT, published INTEGER, seen INTEGER, changed INTEGER);

@@ -162,3 +162,27 @@ test("grouped coverage retains the best supported location",()=>{
  assert.equal(event.sourceCount,2);
  assert.equal(groupCoverage([b,{...b,division:"Sichuan"}]).length,2);
 });
+test("regional sources merge only for private review and preserve the core when URLs match",async t=>{
+  const regional=require("./regional.cjs").createRegional(":memory:");
+  t.after(()=>regional.close());
+  const sources=require("./regional.json");
+  const {deskFeeds,feeds:publicFeeds}=require("./feeds.cjs");
+  assert.equal(sources.length,16);
+  assert.equal(new Set([...deskFeeds,...sources].map(f=>f[1])).size,32);
+  assert.equal(publicFeeds.length,11);
+  t.mock.method(globalThis,"fetch",async address=>{
+    const feed=sources.find(f=>f[1]===address);
+    return new Response(rss(item("https://"+feed[2]+"/report","Earthquake disrupts city&#8217;s power")));
+  });
+  await regional.scan();
+  const core={reports:[],feeds:[],publishing:{recent:[]}};
+  const combined=regional.combine(core);
+  assert.equal(combined.reports.length,16);
+  assert.ok(combined.reports.every(r=>r.regional && !r.title.includes("&#")));
+  assert.deepEqual(core,{reports:[],feeds:[],publishing:{recent:[]}});
+  core.reports.push({...combined.reports[0],regional:false});
+  const merged=regional.combine(core);
+  assert.equal(merged.reports.length,16);
+  assert.equal(merged.reports.filter(r=>r.regional).length,15);
+  assert.equal(merged.publishing.recent.length,0);
+});

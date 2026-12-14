@@ -6,6 +6,9 @@ const trial = require("./trial.cjs");
 const dir = path.join(__dirname, "../.faultline");
 fs.mkdirSync(dir, { recursive: true });
 const store = createStore(path.join(dir, "reports.db"));
+const {createRegional}=require("./regional.cjs");
+const regional=createRegional(path.join(dir,"regional.db"));
+const dashboard=()=>regional.combine(store.snapshot());
 const port = 4317;
 const host = "127.0.0.1";
 const once = process.argv.includes("--once");
@@ -26,7 +29,7 @@ function exportReview(snapshot) {
 }
 async function poll() {
   try {
-    await store.scan();
+    await Promise.all([store.scan(),once?regional.scan():null]);
     if(worker){
       if(fs.existsSync(trial.file) && !require("./x.cjs").mode()){
         const snapshot=store.snapshot();
@@ -34,14 +37,14 @@ async function poll() {
       }
       await store.publish();
     }
-    exportReview(store.snapshot());
+    exportReview(dashboard());
   } catch(error) {
     console.error("Scan failed:",error.message);
-    if(once){store.close();process.exitCode=1;return;}
+    if(once){store.close();regional.close();process.exitCode=1;return;}
     setTimeout(poll,60000);
     return;
   }
-  const { reports, feeds } = store.snapshot();
+  const { reports, feeds } = once?dashboard():store.snapshot();
   const failures = feeds.filter((f) => f.error);
   console.log(new Date().toISOString(), {
     healthy: feeds.length - failures.length,
@@ -51,6 +54,7 @@ async function poll() {
   });
   if (once) {
     store.close();
+    regional.close();
     if (failures.length === feeds.length) process.exitCode = 1;
     return;
   }
@@ -66,7 +70,10 @@ async function refreshSite(){
   }catch{console.error("Website refresh unavailable")}
   setTimeout(refreshSite,300000);
 }
-if(worker) refreshSite();
+if(worker) {
+  refreshSite();
+  regional.poll();
+}
 if (once || worker) poll();
 else
   http
@@ -84,7 +91,7 @@ else
       }
       if (req.url === "/data") {
         res.setHeader("Content-Type", "application/json");
-        return res.end(JSON.stringify(store.snapshot()));
+        return res.end(JSON.stringify(dashboard()));
       }
       const file = { "/": "review.html", "/review.js": "review.js" }[req.url];
       if (typeof file !== "string") {
@@ -101,7 +108,7 @@ else
     })
     .listen(port, host, () => {
       console.log("Private review at http://" + host + ":" + port);
-      try { exportReview(store.snapshot()); } catch(e) { console.warn(e.message); }
+      try { exportReview(dashboard()); } catch(e) { console.warn(e.message); }
       if(process.argv.includes("--open") && process.platform==="win32") {
         require("node:child_process").execFile("explorer.exe",["http://127.0.0.1:4317/"],{windowsHide:true});
       }
@@ -112,6 +119,7 @@ else
           if (!fs.existsSync(stop)) return;
           fs.unlinkSync(stop);
           store.close();
+          regional.close();
           // The collector exits on IPC disconnect.
           process.exit(0);
         }, 1000).unref();

@@ -83,6 +83,7 @@ function render() {
   const rows = data.reports.filter(
     (r) =>
       r.published >= now - 3600000 * Number($("period").value) &&
+      ($("collection").value==="all" || $("collection").value===(r.regional?"regional":"core")) &&
       topics.matches(r.topic) &&
       (r.title + " " + r.source)
         .toLowerCase()
@@ -114,6 +115,7 @@ function render() {
     const meta = add(article, "div", "", "meta");
     add(meta, "span", r.topic || "Other", "topic");
     add(meta, "span", r.source);
+    if(r.regional)add(meta,"span","Review only");
     add(meta, "span", utc(r.published));
     add(meta, "span", "Detected " + utc(r.seen));
     for (const [state, label] of [
@@ -185,7 +187,10 @@ async function refresh() {
     $("health").textContent =
       healthy + " / " + data.feeds.length + " last checks successful";
     $("sources").replaceChildren();
-    for (const f of data.feeds) {
+    $("collection").hidden=!data.feeds.some(f=>f.regional);
+    for (const [index,f] of data.feeds.entries()) {
+      if(f.regional && !data.feeds[index-1]?.regional)
+        add($("sources"),"h3","Regional · review only");
       const line = add($("sources"), "div", f.name, "source");
       add(
         line,
@@ -204,7 +209,7 @@ async function refresh() {
       "Monitor unavailable. Displaying the last successful scan.";
   }
 }
-for (const id of ["period", "view", "search", "order"])
+for (const id of ["period", "view", "search", "order","collection"])
   $(id).oninput = render;
 refresh();
 if (!offline) setInterval(refresh, 15000);

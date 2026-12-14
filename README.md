@@ -20,6 +20,12 @@ The private monitor reads the original eleven feeds plus USGS earthquake records
 
 The Candidates view uses headline keywords. Choose multiple topics to include matches for any selected category. Clear selection restores all topics. Each headline gets a single primary category. All articles includes missed matches. Groups are suggestions based on overlapping words in the same topic within 24 hours. These are not independent verification or a reliable count of events. X publishing starts disabled. No AI calls are used. Keep the review server bound to loopback. Never expose the local review database or its offline snapshot.
 
+## Regional monitoring
+
+The 16 feeds in engine/regional.json run on a separate schedule and write to .faultline/regional.db. They appear only in the private review dashboard and its offline snapshot. Use Regional only to inspect these sources or Core sources for the original 16. An article matching an existing core URL appears once under Core sources. The trial and publisher still read only the core database. The public API uses its original 11 feeds.
+
+If the monitor is already running on the previous version during the trial, run Start-Trial.cmd once to load the new code and resume the same trial window. No reauthorization is needed.
+
 ## X publishing on Windows
 
 1. Run Start-Fault-Line.cmd and inspect X preview at http://127.0.0.1:4317/. No X account is needed for this step. First run samples the last day. The sidebar shows the latest eight queue entries. The worker requests the public website API every five minutes to refresh its cache even with zero visitors. Public and local collection share feed definitions, not storage. The website can lag or differ.
