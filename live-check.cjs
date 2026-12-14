@@ -42,7 +42,7 @@ const assert=require('node:assert/strict');
    await p.keyboard.press("Escape");
    await p.click("#monitor");
  }
- await p.click("#topic");
+ await p.click("#filterButton");
  await p.getByLabel("Cyber",{exact:true}).check();
  await p.keyboard.press("Escape");
  console.log(width,await p.locator("#scope").textContent());

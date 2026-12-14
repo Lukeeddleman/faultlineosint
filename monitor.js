@@ -7,7 +7,7 @@ const stamp = new Intl.DateTimeFormat("en-GB", {
 });
 let articles=[], reports=[];
 const expandedCoverage=new Set();
-const topics=topicPicker(render);
+const topics=topicPicker(render, $("#eventTopics"));
 const region = $("#region"),
   period = $("#period"),
 
@@ -219,7 +219,28 @@ function resize(f, x = w / 2, y = h / 2) {
 $("#plus").onclick = () => (detailed ? detailed.zoomIn() : resize(1.5));
 $("#minus").onclick = () => (detailed ? detailed.zoomOut() : resize(1 / 1.5));
 $("#home").onclick = resetMap;
-$("#expand").onclick = () => document.body.classList.toggle("full");
+const filterButton = $("#filterButton"), filterPanel = $("#filterPanel");
+function setExpanded(full) {
+  document.body.classList.toggle("full",full);
+  if(full) $("#expand").before(filterButton);
+  else $("#search").before(filterButton);
+}
+$("#expand").onclick = () => setExpanded(!document.body.classList.contains("full"));
+function positionFilters() {
+  const rect=filterButton.getBoundingClientRect();
+  const top=rect.bottom+10;
+  filterPanel.style.right=Math.max(10,innerWidth-filterButton.closest(".top, #map").getBoundingClientRect().right+14)+"px";
+  filterPanel.style.top=Math.max(10,Math.min(top,innerHeight-filterPanel.offsetHeight-10))+"px";
+}
+filterPanel.addEventListener("toggle",e=>{
+  if(e.newState==="open")positionFilters();
+});
+window.addEventListener("resize",()=>{if(filterPanel.matches(":popover-open"))positionFilters()});
+$("#resetFilters").onclick=()=>{
+  period.value=region.value="";
+  topics.reset();
+  render();
+};
 $("#map").addEventListener(
   "wheel",
   (e) => {
@@ -260,12 +281,7 @@ for (const key of ["region"]) {
     render();
   };
 }
-for (const [t, c] of Object.entries(colors)) {
-  const b = document.createElement("button");
-  b.innerHTML = '<i style="--color:' + c + '"></i>' + t;
-  b.onclick = () => topics.toggle(t);
-  $("#legend").append(b);
-}
+
 function mark(id) {
   hot = id;
   document
@@ -315,7 +331,11 @@ function render(keep = false) {
   $("h1").textContent = onlySaved ? "Saved events" : "Latest events";
   $("#monitor").classList.toggle("active", !onlySaved);
   $("#saved").classList.toggle("active", onlySaved);
-  for(const b of $("#legend").children) { b.classList.toggle("off", !topics.matches(b.textContent)); b.setAttribute("aria-pressed", String(topics.selected.has(b.textContent))); }
+  const n=Number(Boolean(region.value))+Number(Boolean(period.value))+topics.selected.size;
+  $("#filterCount").hidden=!n;
+  $("#filterCount").textContent=n;
+  $("#matches").textContent=visible.length+(visible.length===1?" event":" events");
+  $("#resetFilters").disabled=!n;
   feed.replaceChildren();
   points.replaceChildren();
   for (const r of visible) {
@@ -378,7 +398,7 @@ function switchFeed(saved) {
   topics.reset();
   region.value = query.value = "";
   query.hidden = true;
-  document.body.classList.remove("full");
+  setExpanded(false);
   resetMap();
   render();
 }

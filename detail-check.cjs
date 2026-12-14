@@ -60,10 +60,12 @@ const { chromium } = require("playwright");
       if (p.viewportSize().width > 800) assert.ok(layers.length);
     }
     await checkOverview();
+    await p.click("#filterButton");
     await p.selectOption("#period","24");
     assert.equal(await p.locator(".pin").count(),7);
     assert.equal(await p.locator(".row").count(),7);
     await p.selectOption("#period","");
+    await p.click("#done");
     const start = await p.evaluate(() => detailed.getZoom());
     await p.locator(".cluster").first().click();
     await p.waitForFunction((z) => detailed.getZoom() > z + 0.5, start);
@@ -72,7 +74,9 @@ const { chromium } = require("playwright");
       (z) => Math.abs(detailed.getZoom() - z) < 0.01,
       start,
     );
+    await p.click("#filterButton");
     await p.selectOption("#region", "Europe");
+    await p.click("#done");
     await p.locator(".pin:not([hidden])").first().click();
     await p.click("#locate");
     await p.waitForFunction(() => detailed.getZoom() >= 3.99);
@@ -81,9 +85,7 @@ const { chromium } = require("playwright");
     await p.waitForTimeout(900);
     await p.click("#home");
     await checkOverview();
-    const a = await p.locator(".maplibregl-ctrl-attrib").boundingBox();
-    const l = await p.locator("#legend").boundingBox();
-    assert.ok(l.y + l.height < a.y);
+    assert.ok(await p.locator(".maplibregl-ctrl-attrib").isVisible());
 
     await p.setViewportSize({ width: 1380, height: 830 });
     await p.waitForTimeout(500);

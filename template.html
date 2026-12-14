@@ -48,22 +48,6 @@
         <canvas></canvas>
         <div id="detail"></div>
         <div id="points"></div>
-        <div id="filters">
-          <select aria-label="Region" id="region">
-            <option value="">All regions</option></select
-          ><button id="topic" type="button">All topics</button>
-            <select aria-label="Report time range" id="period">
-              <option value="">All time</option>
-              <option value="1">Last hour</option>
-              <option value="6">Last 6h</option>
-              <option value="12">Last 12h</option>
-              <option value="24">Last 24h</option>
-              <option value="48">Last 48h</option>
-              <option value="168">Last 7 days</option>
-              <option value="336">Last 14 days</option>
-              <option value="720">Last 30 days</option>
-            </select>
-        </div>
         <button
           id="expand"
           title="Toggle full map"
@@ -76,14 +60,19 @@
           ><button id="minus" aria-label="Zoom out">−</button
           ><button id="home" aria-label="Reset map" title="Reset map">⊙</button>
         </div>
-        <div id="legend"></div>
         <small>Natural Earth</small>
       </section>
       <aside>
         <div class="top">
           <h1>Latest events</h1>
           <span id="count"></span
-          ><button id="search" aria-label="Search events">
+          >
+          <button id="filterButton" popovertarget="filterPanel" aria-controls="filterPanel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/>
+            </svg>Filters<span id="filterCount" hidden></span>
+          </button>
+          <button id="search" aria-label="Search events">
             <svg
               width="19"
               viewBox="0 0 24 24"
@@ -106,6 +95,26 @@
         <div id="scope"></div><div id="feed"></div>
       </aside>
     </main>
+    <div id="filterPanel" popover="auto" role="group" aria-label="Event filters">
+      <div class="filterHeading">Filters<button id="resetFilters">Reset all</button></div>
+      <div class="filterFields">
+        <label>Region<select aria-label="Region" id="region"><option value="">All regions</option></select></label>
+        <label>Time range<select aria-label="Report time range" id="period">
+              <option value="">All time</option>
+              <option value="1">Last hour</option>
+              <option value="6">Last 6h</option>
+              <option value="12">Last 12h</option>
+              <option value="24">Last 24h</option>
+              <option value="48">Last 48h</option>
+              <option value="168">Last 7 days</option>
+              <option value="336">Last 14 days</option>
+              <option value="720">Last 30 days</option>
+            </select></label>
+      </div>
+      <div class="topicHeading">Topics</div>
+      <div id="eventTopics" role="group" aria-label="Topics"></div>
+      <div class="filterFoot"><span id="matches" aria-live="polite"></span><button id="done" popovertarget="filterPanel" popovertargetaction="hide">Done</button></div>
+    </div>
     <dialog>
       <button id="close" aria-label="Close">×</button>
       <article></article>
