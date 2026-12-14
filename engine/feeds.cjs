@@ -32,6 +32,14 @@ const feeds = [
   ["The Hacker News","https://feeds.feedburner.com/TheHackersNews","thehackernews.com"],
   ["SecurityWeek","https://www.securityweek.com/feed/","securityweek.com"],
 ];
+// Additional sources stay on the private desk until separately cleared for public display.
+const deskFeeds=[...feeds,
+  ["USGS","https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson","earthquake.usgs.gov"],
+  ["GDACS","https://www.gdacs.org/xml/rss.xml","gdacs.org"],
+  ["CISA","https://www.cisa.gov/cybersecurity-advisories/all.xml","cisa.gov"],
+  ["UK FCDO","https://www.gov.uk/government/organisations/foreign-commonwealth-development-office.atom","gov.uk"],
+  ["CNA","https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511","channelnewsasia.com"]
+];
 const rules = [
   ["Cyber",/\b(cyber[ -]?(attacks?|incidents?|espionage|crime|intrusions?)|ransomware|ddos|distributed denial.of.service|(?:data|security|network) breach(?:es)?|data leaks?|stolen (?:customer )?data|hackers?|hacked|malware|phishing|spyware|botnets?)\b/i],
   ["Intelligence",/\b(declassif(?:ied|ication)|whistleblowers?|leaked (?:files|documents?|memos?|records?|reports?)|intelligence (?:disclosures?|leaks?|reports?|agenc(?:y|ies))|espionage|classified (?:files|documents?|information)|spy ring)\b/i],
@@ -70,14 +78,41 @@ function classify(title) {
   return rules.find(([, re]) => re.test(title))?.[0] || null;
 }
 function parse(xml, feed, now = Date.now()) {
+  if(feed[0]==="USGS"){
+    const data=JSON.parse(xml);
+    if(data.type!=="FeatureCollection" || !Array.isArray(data.features))throw Error("Invalid USGS feed");
+    const rows=[];
+    for(const {properties:p,id} of data.features){
+      if(!p || p.type!=="earthquake" || !/^[a-z0-9]+$/i.test(id) ||
+         p.url!=="https://earthquake.usgs.gov/earthquakes/eventpage/"+id ||
+         !Number.isFinite(p.mag) || p.mag>10 || p.mag<4.5 ||
+         !Number.isSafeInteger(p.time) || p.time>now || now-p.time>86400000 ||
+         typeof p.place!=="string" || !p.place.trim() || p.place.length>130) continue;
+      const serious=p.mag>=6 || ["orange","red"].includes(p.alert);
+      const reviewed=p.net==="us" && p.status==="reviewed";
+      rows.push({id:createHash("sha256").update(p.url).digest("hex"),url:p.url,source:"USGS",
+        topic:serious?"Disasters":null,published:p.time,
+        title:"Magnitude "+p.mag+" earthquake. Location: "+p.place.trim(),
+        evidence:reviewed?"usgs-reviewed":"usgs-preliminary"});
+    }
+    return {rows,total:data.features.length,ttl:1};
+  }
   if (/<!DOCTYPE|<!ENTITY/i.test(xml) || XMLValidator.validate(xml) !== true)
     throw Error("Invalid XML");
-  const channel = new XMLParser({ parseTagValue: false }).parse(xml).rss
-    ?.channel;
+  const parsed = new XMLParser({ parseTagValue: false }).parse(xml);
+  let channel=parsed.rss?.channel;
+  if(feed[0]==="UK FCDO" && parsed.feed?.entry){
+    channel={item:[parsed.feed.entry].flat().map(e=>({title:e.title,link:e.id,
+      pubDate:e.updated,description:e.summary}))};
+  }
   if (!channel?.item) throw Error("No RSS items");
   const items = [channel.item].flat(),
     rows = [];
   for (const item of items) {
+    if(feed[0]==="GDACS"){
+      if(!/^(red|orange)$/i.test(item["gdacs:alertlevel"]))continue;
+      if(typeof item.link==="string")item.link=item.link.replace(/^http:\/\/www\.gdacs\.org\//,"https://www.gdacs.org/");
+    }
     if (
       typeof item?.title !== "string" ||
       typeof item.pubDate !== "string" ||
@@ -120,7 +155,7 @@ function parse(xml, feed, now = Date.now()) {
     for (const key of [...url.searchParams.keys()])
       if (/^(utm_|at_|CMP$|outputType$)/i.test(key))
         url.searchParams.delete(key);
-    const topic = classify(title);
+    const topic = feed[0]==="GDACS"?"Disasters":feed[0]==="CISA"?"Cyber":classify(title);
     const id = createHash("sha256").update(url.href).digest("hex");
     const summary = typeof item.description === "string"
       ? item.description.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,600) : "";
@@ -159,4 +194,4 @@ async function fetchFeed(feed, previous) {
     modified: res.headers.get("last-modified"),
   };
 }
-module.exports = { feeds, parse, classify, fetchFeed };
+module.exports = { feeds, deskFeeds, parse, classify, fetchFeed };

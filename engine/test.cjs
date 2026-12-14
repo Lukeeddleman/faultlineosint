@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { classify, parse, feeds } = require("./feeds.cjs");
+const { classify, parse, deskFeeds:feeds } = require("./feeds.cjs");
 const { createStore } = require("./store.cjs");
 const now = Date.now();
 const item = (link, title = "Peace talks resume", at = now) =>
@@ -92,6 +92,7 @@ test("one failed publisher cannot stop the others or cause a tight retry loop", 
   t.mock.method(globalThis, "fetch", async (address) => {
     calls++;
     if (address === feeds[0][1]) return new Response("", {status: 503});
+    if(address.includes("earthquake.usgs.gov"))return Response.json({type:"FeatureCollection",features:[]});
     const domain = feeds.find(f => f[1] === address)[2];
     return new Response(rss(item("https://" + domain + "/story")));
   });

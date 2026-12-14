@@ -166,10 +166,15 @@ async function refresh() {
     }
     last = raw;
     data = current;
-    const {handle,recent}=data.publishing||{recent:[]};
+    const {handle,recent,trial}=data.publishing||{recent:[]};
     $("publisher").textContent=offline?"X archive":handle?"X enabled @"+handle:"X preview only";
     $("policy").textContent=offline?"Saved records":handle?"Run Pause-X.cmd to suspend new posts.":"No posts will be sent. Preview includes the last 24 hours on first run.";
     $("outbox").replaceChildren();
+    if(trial && !handle){
+      $("policy").textContent=(trial.checked>=trial.end?"Trial window ended. ":"24-hour trial ends "+utc(trial.end)+". ")+
+        trial.count+" simulated posts. Last check "+utc(trial.checked)+". Run Review-Trial.cmd for details.";
+    }
+    if(!offline && data.feeds.length===11 && !handle) $("policy").textContent="This window is using the earlier collector. Run Start-Trial.cmd to load the updated monitor. Use Review-Trial.cmd for the trial report.";
     for(const entry of recent){
       const item=add($("outbox"),"details","");
       add(item,"summary",entry.status+" · "+utc(entry.created));

@@ -2,6 +2,7 @@ const fs = require("node:fs"),
   path = require("node:path"),
   http = require("node:http");
 const { createStore } = require("./store.cjs");
+const trial = require("./trial.cjs");
 const dir = path.join(__dirname, "../.faultline");
 fs.mkdirSync(dir, { recursive: true });
 const store = createStore(path.join(dir, "reports.db"));
@@ -26,7 +27,13 @@ function exportReview(snapshot) {
 async function poll() {
   try {
     await store.scan();
-    if(worker) await store.publish();
+    if(worker){
+      if(fs.existsSync(trial.file) && !require("./x.cjs").mode()){
+        const snapshot=store.snapshot();
+        if(snapshot.publishing.trial?.checked<snapshot.publishing.trial?.end)await trial.tick(snapshot);
+      }
+      await store.publish();
+    }
     exportReview(store.snapshot());
   } catch(error) {
     console.error("Scan failed:",error.message);

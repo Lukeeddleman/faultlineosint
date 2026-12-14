@@ -32,7 +32,7 @@ test("one event, one X post, persistent id, no default link",async t=>{
   await publish(db,rows,driver,now);
   init(db);
   await publish(db,rows.slice(1),driver,now+180000);
-  assert.deepEqual(sent,["UNCONFIRMED · BBC World reports\n"+article().title]);
+  assert.equal(sent.length,1); assert.match(sent[0],/^CHINA \| EARTHQUAKE[\s\S]*Source: BBC\nStatus: Unconfirmed · FL-/);
   assert.equal(recent(db)[0].xid,"123");
   assert.ok(format(article(),true).endsWith(article().url));
 });
@@ -136,4 +136,76 @@ test("one minute checks only when explicitly indicated",()=>{
   assert.equal(ttl("<ttl>1</ttl>"),1);
   assert.equal(ttl(""),5);
   assert.equal(ttl("<ttl>15</ttl>"),15);
+});
+test("source labels distinguish editions, unchanged copy, conflicting counts and official records",()=>{
+  const {status}=require("./editorial.cjs");
+  const a={...article(1,"China earthquake kills 10"),country:"China"};
+  const b={...a,title:"10 dead in China earthquake",source:"NPR"};
+  assert.equal(status(a,[a,b]),"Developing");
+  assert.equal(status(a,[a,{...b,source:"BBC US & Canada"}]),"Unconfirmed");
+  assert.equal(status(a,[a,{...b,title:a.title}]),"Unconfirmed");
+  assert.equal(status(a,[a,{...b,title:"15 dead in China earthquake"}]),"Unconfirmed");
+  assert.equal(status(a,[a,{...b,title:"Death toll uncertain in China earthquake"}]),"Unconfirmed");
+  const data={type:"FeatureCollection",features:[{id:"usabc",properties:{
+    net:"us",type:"earthquake",place:"Lima, Peru",mag:6.5,time:now,status:"reviewed",
+    url:"https://earthquake.usgs.gov/earthquakes/eventpage/usabc"}}]};
+  const usgs=require("./feeds.cjs").deskFeeds.find(f=>f[0]==="USGS");
+  const record=()=>parse(JSON.stringify(data),usgs,now).rows[0];
+  assert.equal(status(record(),[]),"Confirmed");
+  data.features[0].properties.status="automatic";
+  assert.equal(status(record(),[]),"Unconfirmed");
+  data.features[0].properties.mag=4.8;
+  assert.equal(record().topic,null);
+  data.features[0].properties.url="https://bad.example/";
+  assert.equal(record(),undefined);
+});
+test("a major same-source revision follows the original once without reposting a minor edit",async t=>{
+  const {db,sent,driver}=setup(t);
+  const first=article(1,"China earthquake kills 10");
+  await publish(db,[first],driver,now);
+  for(const [minutes,count] of [[4,11],[10,100],[15,100],[18,89]]){
+    const changed=now+minutes*60000;
+    await publish(db,[{...first,changed,title:"China earthquake death toll rises to "+count}],driver,changed);
+  }
+  assert.equal(sent.length,2);
+  assert.match(sent[1],/^UPDATE/);
+  assert.equal(sent[0].slice(-9),sent[1].slice(-9));
+});
+test("separate casualty phrasing does not split an otherwise matching report",()=>{
+  const {groupCoverage}=require("../coverage.js");
+  const a={...article(1,"Indonesia military helicopter crash kills six"),country:"Indonesia",publishedAt:now};
+  const b={...a,title:a.title+" soldiers, injures another",source:"CNA"};
+  assert.equal(groupCoverage([a,b]).length,1);
+  assert.equal(groupCoverage([a,{...b,title:"Another Indonesia military helicopter crash kills six"}]).length,2);
+});
+test("24-hour simulation survives restarts, excludes old posts and stops at the boundary",async t=>{
+  const {createTrial,report}=require("./trial.cjs");
+  const db=new DatabaseSync(":memory:");t.after(()=>db.close());
+  let trial=createTrial(db,now);
+  await trial.step([article()],16,now);
+  assert.equal(trial.summary().count,0);
+  const r={...article(4,"Tsunami in Japan"),published:now+1000};
+  await trial.step([r],16,now+2000);
+  assert.equal(trial.summary().count,1);
+  trial=createTrial(db,now+80000);
+  await trial.step([r],15,now+180000);
+  await trial.step([{...article(3),published:now+86399500}],15,now+86400000);
+  const s=trial.summary();
+  assert.equal(s.count,1);assert.equal(s.cost,.015);
+  assert.equal(s.entries[0].status,"simulated");
+  assert.equal(s.end,now+86400000);
+  s.entries[0].text="<script>bad</script>";
+  assert.ok(!report(s,[]).includes("<script>"));
+});
+test("a gap recovers observed stories without sending or counting earlier material",async t=>{
+  const db=new DatabaseSync(":memory:");t.after(()=>db.close());
+  const trial=require("./trial.cjs").createTrial(db,now);
+  await trial.step([{...article(),published:now+10000,changed:now+30000}],11,now+3600000);
+  assert.equal(trial.summary().count,1);
+  assert.equal(trial.summary().recovered,1);
+});
+test("headline templates preserve lower bounds and cannot confirm casualties",()=>{
+  const a={...article(1,"Earthquake in China kills at least 61 as rescuers search in freezing temperatures"),country:"China"};
+  assert.match(format(a),/At least 61 people have been reported killed/);
+  assert.match(format(a),/Status: Unconfirmed/);
 });

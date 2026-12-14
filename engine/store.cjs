@@ -1,5 +1,5 @@
 const { DatabaseSync } = require("node:sqlite");
-const { feeds, fetchFeed, classify } = require("./feeds.cjs");
+const { deskFeeds:feeds, fetchFeed, classify } = require("./feeds.cjs");
 const minute = 60000;
 const publisher=require("./publisher.cjs");
 const x=require("./x.cjs");
@@ -7,16 +7,19 @@ function createStore(path) {
   const db = new DatabaseSync(path);
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
  CREATE TABLE IF NOT EXISTS reports(id TEXT PRIMARY KEY, title TEXT, url TEXT UNIQUE, source TEXT, topic TEXT, published INTEGER, seen INTEGER, changed INTEGER);
+ CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, kind TEXT);
  CREATE TABLE IF NOT EXISTS sources(name TEXT PRIMARY KEY, state TEXT);`);
   publisher.init(db);
   const updateTopic = db.prepare("UPDATE reports SET topic=? WHERE id=?");
-  for (const r of db.prepare("SELECT id,title,topic FROM reports").all()) {
+  for (const r of db.prepare("SELECT id,title,topic,source FROM reports").all()) {
+    if(["USGS","GDACS","CISA"].includes(r.source))continue;
     const topic = classify(r.title);
     if (topic !== r.topic) updateTopic.run(topic, r.id);
   }
   const put = db.prepare(`INSERT INTO reports VALUES(?,?,?,?,?,?,?,?)
  ON CONFLICT(id) DO UPDATE SET title=excluded.title,topic=excluded.topic,published=excluded.published,changed=excluded.changed
- WHERE excluded.title<>reports.title OR excluded.published<>reports.published`);
+ WHERE excluded.title<>reports.title OR excluded.published<>reports.published OR excluded.topic IS NOT reports.topic`);
+  const setEvidence=db.prepare("INSERT OR REPLACE INTO evidence VALUES(?,?)");
   const save = db.prepare("INSERT OR REPLACE INTO sources VALUES(?,?)");
   const states = () =>
     Object.fromEntries(
@@ -29,7 +32,8 @@ function createStore(path) {
     db.exec("BEGIN IMMEDIATE");
     try {
       let changes = 0;
-      for (const r of result?.rows || [])
+      for (const r of result?.rows || []){
+        if(r.evidence)setEvidence.run(r.id,r.evidence);
         changes += put.run(
           r.id,
           r.title,
@@ -40,6 +44,7 @@ function createStore(path) {
           now,
           now,
         ).changes;
+      }
       const { rows, ...meta } = result || {};
       const state = {
         ...prev,
@@ -58,10 +63,10 @@ function createStore(path) {
       throw e;
     }
   }
-  async function scan() {
+  async function scan(selected=feeds) {
     const old = states();
     await Promise.all(
-      feeds.map(async (feed) => {
+      selected.map(async (feed) => {
         const name = feed[0],
           prev = old[name] || {};
         if (prev.next > Date.now()) return;
@@ -92,7 +97,8 @@ function createStore(path) {
   function snapshot() {
     const all = states();
     return {
-      publishing:{handle:x.mode()?.handle||null, recent:publisher.recent(db)},
+      publishing:{handle:x.mode()?.handle||null, recent:publisher.recent(db),
+        trial:path===":memory:"?null:require("./trial.cjs").summary()},
       feeds: feeds.map(([name]) => ({
         name,
         ...all[name],
@@ -101,7 +107,7 @@ function createStore(path) {
       })),
       reports: db
         .prepare(
-          "SELECT * FROM reports WHERE published>=? ORDER BY published DESC LIMIT 3000",
+          "SELECT reports.*,kind AS evidence FROM reports LEFT JOIN evidence USING(id) WHERE published>=? ORDER BY published DESC LIMIT 3000",
         )
         .all(Date.now() - 48 * 60 * minute),
     };

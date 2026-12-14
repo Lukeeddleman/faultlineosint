@@ -108,7 +108,7 @@ function authorize(client_id,open){
 module.exports={dailyLimit,mode,pause,client,connect,exchange,authorize,protect};
 
 if(require.main===module){
-  const {feeds}=require("./feeds.cjs");
+  const {deskFeeds:feeds}=require("./feeds.cjs");
   const rl=require("node:readline/promises").createInterface({input:process.stdin,output:process.stdout});
   (async()=>{
     fs.mkdirSync(dir,{recursive:true});
@@ -127,12 +127,17 @@ if(require.main===module){
       console.log("Verified @"+expected+". Preview only until you run Enable-X.cmd.");
       return;
     }
+    if(require("./trial.cjs").running()){
+      console.log("A private 24-hour trial is active. Posting stays paused.");
+      return;
+    }
     await connect({since:0});
     console.log("Verified @"+expected+". Select only feeds you are authorized to republish.");
-    feeds.forEach(([name],i)=>console.log(i+1,name));
+    feeds.forEach(([name],i)=>console.log(i+1,name,name==="USGS"?"(agency observations)":"(check republication terms)"));
     const input=await rl.question("Allowed feed numbers, separated by spaces: ");
     const sources=input.trim().split(/\s+/).map(x=>feeds[Number(x)-1]?.[0]);
     if(sources.some(x=>!x))throw Error("Invalid source selection");
+    if(sources.some(s=>s!=="USGS") && await rl.question("Type AUTHORIZED if you have verified automated republication rights for all selected feeds: ")!=="AUTHORIZED")return;
     const links=(await rl.question("Type LINKS for higher-cost URLs, or Enter for source names only: "))==="LINKS";
     console.log("Automated X posts incur charges. One source is enough. Up to "+dailyLimit+" attempts per rolling day.");
     if(await rl.question("Type LIVE @"+expected+" to enable new posts: ")==="LIVE @"+expected){

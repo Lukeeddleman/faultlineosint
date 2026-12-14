@@ -23,7 +23,7 @@ function describeArticle(article) {
   const locality=quake ? article.title.match(/\b(?:near|in|off|hits|strikes)\s+([A-Z][\p{L}-]+(?: [A-Z][\p{L}-]+)?)/u)?.[1] : null;
   return {article,words,quake,direction,magnitude,
     locality:locality && locality!==article.country && !direction ? locality : null,
-    separate:/\b(?:second|another|separate|aftershock|unrelated|new quake)\b/.test(title)};
+    separate:/\b(?:second|another(?=\s+(?:\w+\s+){0,3}(?:earthquake|crash|attack|explosion|shooting|strike|blast|incident|quake|tremor|bombing)\b)|separate|aftershock|unrelated|new quake)\b/.test(title)};
 }
 
 function sameEvent(a,b) {
@@ -67,4 +67,4 @@ function groupCoverage(articles) {
     return {...coverage[0],city,division,lat,lon,precision,id,coverage,sourceCount:publishers.size};
   });
 }
-if(typeof module!=="undefined") module.exports={groupCoverage};
+if(typeof module!=="undefined") module.exports={groupCoverage,sourceName};
