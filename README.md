@@ -10,6 +10,8 @@ Use Node 22 or newer. Run `npm ci` and `npm run build`, then open `public/index.
 
 ## Windows control panel
 
+On Windows with the per-user Python 3.14 x64 installation, run `./Install-Control.ps1 -Local` to build the launcher and local shortcut. Right-click `Fault Line.exe` and select **Pin to taskbar**. The launcher hosts Tk directly and has the globe embedded in the executable. Older pins targeting Python must be replaced manually.
+
 Open `Fault Line.pyw` with Python 3 and Tk. Pillow draws the optional icon. Use Add desktop shortcut for a windowed launcher. The panel polls local services and can be closed independently. Power off stops the private monitor and automated posting, skips the quiet sign-in launcher, and unloads only `qwen3-vl:8b-instruct` from Ollama. Other applications using this same model may have to reload it. An in-flight post may still finish. The public site remains available.
 
 Power on checks Ollama and the installed model, starts the monitor and keeps the existing X authorization or pause. Only new stories after resuming are eligible. The model loads on demand. If Ollama alone exits, use Start Ollama. The existing Start-Fault-Line.cmd also clears the power-off state when launched manually.

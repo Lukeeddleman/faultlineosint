@@ -267,6 +267,13 @@ class Panel:
         self.root.after(120,self.pump)
 
 if __name__=="__main__":
+    # Keep older .pyw shortcuts attached to the same taskbar application.
+    host = ROOT / "Fault Line.exe"
+    path_buffer = ctypes.create_unicode_buffer(32768)
+    ctypes.windll.kernel32.GetModuleFileNameW(None,path_buffer,len(path_buffer))
+    if host.is_file() and Path(path_buffer.value).name.lower() in ("python.exe","pythonw.exe"):
+        subprocess.Popen([str(host)],cwd=ROOT)
+        raise SystemExit
     ctypes.windll.user32.SetProcessDPIAware()
     if not ICON.exists():
         try:
