@@ -3,7 +3,7 @@ const {project}=require("./public.cjs");
 const {compose,significant,label,deaths}=require("./editorial.cjs");
 const x=require("./x.cjs");
 const minute=60000, day=1440*minute;
-const major=/\b(?:coup|martial law|state of emergency|assassinat\w*|invasion|cease[ -]?fire|mass shooting|massacre|terrorist attack|air ?strikes?|missile attacks?|dam collapse|tsunami|plane crash|earthquake|government shutdown|prime minister resigns|president resigns|internet shutdown|nationwide blackout|ransomware|cyberattack|data breach|mass casualties|dozens|hundreds|hostages|mine explosion|helicopter crash|bombing|fatalities|death toll|(?:[3-9]|[1-9][0-9]+|three|four|five|six|seven|eight|nine|ten) (?:people )?(?:killed|dead|wounded|arrested)|storm parliament|emergency declared|millions|thousands|declassified|spy ring)\b/i;
+const major=/\b(?:mass protests?|protests? erupt|riots?|violent clashes|drone strikes?|cyber attacks?|nationwide outage|coup|martial law|state of emergency|assassinat\w*|invasion|cease[ -]?fire|mass shooting|massacre|terrorist attack|air ?strikes?|missile attacks?|dam collapse|tsunami|plane crash|earthquake|government shutdown|prime minister resigns|president resigns|internet shutdown|nationwide blackout|ransomware|cyberattack|data breach|mass casualties|dozens|hundreds|hostages|mine explosion|helicopter crash|bombing|fatalities|death toll|(?:[3-9]|[1-9][0-9]+|three|four|five|six|seven|eight|nine|ten) (?:people )?(?:killed|dead|wounded|arrested)|storm parliament|emergency declared|millions|thousands|declassified|spy ring)\b/i;
 const exclude=/[?@\uff20#\u202a-\u202e\u2066-\u2069]|\b(?:honou?r|tribute|funeral|vigil|mourns|video|apparently|reportedly|analysis|explained|explains|could|may happen|might|what we know|how to|live updates|recap|rumou?rs?|denies|hoax|false|fact.check|correction|retracted|simulation|drill|alleged|suspected|forecast|warns|threatens|anniversary)\b|https?:|www\.|[\w-]+\.[a-z]{2,}\b/i;
 
 function format(article,links=false,coverage=[article],key=article.slug||article.id,update=false){
@@ -29,7 +29,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
   const groups=groupCoverage(project(rows.filter(r=>r.topic && r.published>=now-2*day))).reverse();
   const lookup=db.prepare("SELECT event FROM aliases WHERE slug=?");
   const link=db.prepare("INSERT OR IGNORE INTO aliases VALUES(?,?)");
-  const eligible=new Map();
+  const eligible=new Map(), inputs=new Map();
   db.exec("BEGIN IMMEDIATE");
   try{
     db.exec("DELETE FROM outbox WHERE status='preview' AND slug NOT IN (SELECT slug FROM drafts)");
@@ -80,6 +80,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
           if(text){
             db.prepare("UPDATE outbox SET text=? WHERE slug=? AND status='queued'").run(text,q.slug);
             eligible.set(q.slug,text);
+            inputs.set(q.slug,{r,context,event,update,at});
           }
         }
       }
@@ -98,14 +99,33 @@ async function publish(db,rows,driver=x,now=Date.now()){
   }
   const next=db.prepare("SELECT * FROM outbox WHERE status='queued' ORDER BY created,rowid LIMIT 1").get();
   if(!next)return;
+  if(db.prepare("SELECT 1 FROM outbox WHERE attempted>?").get(now-2*minute) ||
+     db.prepare("SELECT count(*) AS n FROM outbox WHERE attempted>?").get(now-day).n>=x.dailyLimit)return;
+  const input=inputs.get(next.slug);
+  if(!input)return;
+  if(driver===x || config.format==="original-v1"){
+    const {r,context,event,update}=input;
+    let brief;
+    try{brief=await require("./brief.cjs").rewrite(r,driver.generate)}
+    catch{console.error("Local editor unavailable. Retrying fresh reports only.");return}
+    const text=brief && compose({...r,brief},context,event,update,config.links);
+    if(!text || db.prepare("SELECT 1 FROM outbox WHERE status='sent' AND instr(text,?)>0 AND attempted>?").get("\n\n"+brief+"\n\n",now-day)){
+      db.prepare("UPDATE outbox SET status='held' WHERE slug=? AND status='queued'").run(next.slug);
+      return;
+    }
+    next.text=text;
+    if(driver.mode()?.since!==config.since)return;
+  }
   let api;
   try{api=await driver.connect(config)}
   catch{driver.pause(); console.error("X disabled: account verification failed.");return}
   if(driver.mode()?.since!==config.since)return;
+  if(driver===x)now=Date.now();
+  if(input.at<now-20*minute)return;
   // Reserve before network I/O. A lost reply or a crash must not resend a post.
-  const claimed=db.prepare("UPDATE outbox SET status='sending', attempted=? WHERE slug=? AND status='queued' "+
+  const claimed=db.prepare("UPDATE outbox SET status='sending', text=?, attempted=? WHERE slug=? AND status='queued' "+
     "AND NOT EXISTS(SELECT 1 FROM outbox WHERE attempted>?) "+
-    "AND (SELECT count(*) FROM outbox WHERE attempted>?)<?").run(now,next.slug,now-2*minute,now-day,x.dailyLimit);
+    "AND (SELECT count(*) FROM outbox WHERE attempted>?)<?").run(next.text,now,next.slug,now-2*minute,now-day,x.dailyLimit);
   if(!claimed.changes)return;
   try{
     const id=await api.post(next.text);

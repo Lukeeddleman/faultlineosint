@@ -1,5 +1,5 @@
 const {createHash}=require("node:crypto");
-const {deskFeeds}=require("./feeds.cjs");
+const {publishingFeeds}=require("./feeds.cjs");
 const {sourceName}=require("../coverage.js");
 const hazards=[
   ["Earthquake",/\bearthquake\b/i],["Mine explosion",/\bmine explosion\b/i],
@@ -31,7 +31,7 @@ function status(a,coverage){
   return other?"Developing":"Unconfirmed";
 }
 function compose(a,coverage,key,update,links){
-  const feed=deskFeeds.find(f=>f[0]===a.source);
+  const feed=publishingFeeds.find(f=>f[0]===a.source);
   if(!feed || !URL.canParse(a.url))return;
   const url=new URL(a.url);
   if(url.protocol!=="https:" || url.username || url.password || url.port ||
@@ -46,6 +46,7 @@ function compose(a,coverage,key,update,links){
     headline=(quake[2]?"At least ":"")+quake[3]+" people have been reported killed in an earthquake in "+a.country+".";
     if(quake[4])headline+=" R"+quake[4].slice(1)+".";
   }
+  if(a.brief)headline=a.brief;
   const text=(update?"UPDATE · ":"")+header+"\n\n"+headline+"\n\nSource: "+sourceName(a.source)+
     "\nStatus: "+status(a,coverage)+" · "+reference(key);
   const weight=Array.from(text).reduce((n,c)=>n+(c.codePointAt(0)>0x10ff?2:1),0);

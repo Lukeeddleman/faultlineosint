@@ -115,7 +115,7 @@ function render() {
     const meta = add(article, "div", "", "meta");
     add(meta, "span", r.topic || "Other", "topic");
     add(meta, "span", r.source);
-    if(r.regional)add(meta,"span","Review only");
+    if(r.regional)add(meta,"span","Regional");
     add(meta, "span", utc(r.published));
     add(meta, "span", "Detected " + utc(r.seen));
     for (const [state, label] of [
@@ -170,7 +170,7 @@ async function refresh() {
     data = current;
     const {handle,recent,trial}=data.publishing||{recent:[]};
     $("publisher").textContent=offline?"X archive":handle?"X enabled @"+handle:"X preview only";
-    $("policy").textContent=offline?"Saved records":handle?"Run Pause-X.cmd to suspend new posts.":"No posts will be sent. Preview includes the last 24 hours on first run.";
+    $("policy").textContent=offline?"Saved records":handle?data.publishing.sources.length+" inputs for original briefs. Run Pause-X.cmd to suspend new posts.":"No posts will be sent. Preview includes the last 24 hours on first run.";
     $("outbox").replaceChildren();
     if(trial && !handle){
       $("policy").textContent=(trial.checked>=trial.end?"Trial window ended. ":"24-hour trial ends "+utc(trial.end)+". ")+
@@ -190,7 +190,7 @@ async function refresh() {
     $("collection").hidden=!data.feeds.some(f=>f.regional);
     for (const [index,f] of data.feeds.entries()) {
       if(f.regional && !data.feeds[index-1]?.regional)
-        add($("sources"),"h3","Regional · review only");
+        add($("sources"),"h3","Regional");
       const line = add($("sources"), "div", f.name, "source");
       add(
         line,

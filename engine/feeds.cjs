@@ -194,4 +194,5 @@ async function fetchFeed(feed, previous) {
     modified: res.headers.get("last-modified"),
   };
 }
-module.exports = { feeds, deskFeeds, parse, classify, fetchFeed };
+const publishingFeeds=[...deskFeeds,...require("./regional.json")];
+module.exports = { feeds, deskFeeds, publishingFeeds, parse, classify, fetchFeed };

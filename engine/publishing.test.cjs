@@ -209,3 +209,34 @@ test("headline templates preserve lower bounds and cannot confirm casualties",()
   assert.match(format(a),/At least 61 people have been reported killed/);
   assert.match(format(a),/Status: Unconfirmed/);
 });
+
+test("original live format across regional inputs stores only the approved dispatch",async t=>{
+  const {db,sent,driver}=setup(t);
+  driver.config.sources=require("./feeds.cjs").publishingFeeds.map(f=>f[0]);
+  assert.equal(new Set(driver.config.sources).size,32);
+  driver.config.format="original-v1";
+  const brief="A nationwide blackout has left millions in Nigeria without power.";
+  driver.generate=async(_,proposed)=>proposed?true:brief;
+  const row={...article(1,"Millions lose power as nationwide blackout hits Nigeria"),source:"Premium Times",url:"https://www.premiumtimesng.com/1"};
+  await publish(db,[row],driver,now);
+  assert.equal(sent.length,1);
+  assert.ok(sent[0].includes(brief)&&!sent[0].includes(row.title));
+  assert.equal(recent(db)[0].text,sent[0]);
+});
+for(const reason of ["copied","changed amount","lost qualifier","failed review","pause","offline"]){
+  test("no live fallback for "+reason,async t=>{
+    const {db,sent,driver}=setup(t);
+    driver.config.format="original-v1";
+    const row=article(1,"Earthquake in China kills at least 15");
+    driver.generate=async(title,proposed)=>{
+      if(reason==="offline")throw Error();
+      if(reason==="pause")driver.pause();
+      if(proposed)return reason!=="failed review";
+      if(reason==="copied")return title;
+      return (reason==="lost qualifier"?"":"At least ")+(reason==="changed amount"?16:15)+" people died when a quake struck China.";
+    };
+    await publish(db,[row],driver,now);
+    assert.equal(sent.length,0);
+    assert.equal(recent(db)[0].status,["offline","pause"].includes(reason)?"queued":"held");
+  });
+}

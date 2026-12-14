@@ -59,7 +59,7 @@ function client(access,request=fetch) {
 function mode(){
   try{
     const v=JSON.parse(fs.readFileSync(armed,"utf8"));
-    if(v.handle===expected && /^\d+$/.test(v.id) && Number.isSafeInteger(v.since) && Array.isArray(v.sources))return v;
+    if(v.format==="original-v1" && v.handle===expected && /^\d+$/.test(v.id) && Number.isSafeInteger(v.since) && Array.isArray(v.sources))return v;
   }catch{}
   return null;
 }
@@ -108,7 +108,7 @@ function authorize(client_id,open){
 module.exports={dailyLimit,mode,pause,client,connect,exchange,authorize,protect};
 
 if(require.main===module){
-  const {deskFeeds:feeds}=require("./feeds.cjs");
+  const {publishingFeeds:feeds}=require("./feeds.cjs");
   const rl=require("node:readline/promises").createInterface({input:process.stdin,output:process.stdout});
   (async()=>{
     fs.mkdirSync(dir,{recursive:true});
@@ -132,16 +132,15 @@ if(require.main===module){
       return;
     }
     await connect({since:0});
-    console.log("Verified @"+expected+". Select only feeds you are authorized to republish.");
-    feeds.forEach(([name],i)=>console.log(i+1,name,name==="USGS"?"(agency observations)":"(check republication terms)"));
-    const input=await rl.question("Allowed feed numbers, separated by spaces: ");
-    const sources=input.trim().split(/\s+/).map(x=>feeds[Number(x)-1]?.[0]);
+    console.log("Verified @"+expected+". Original briefs only. Select feeds permitted for automated access and processing.");
+    feeds.forEach(([name],i)=>console.log(i+1,name,name==="USGS"?"(agency observations)":"(check automated use terms)"));
+    const input=await rl.question("Allowed feed numbers, separated by spaces, or ALL: ");
+    const sources=input.trim().toUpperCase()==="ALL"?feeds.map(f=>f[0]):[...new Set(input.trim().split(/\s+/).map(x=>feeds[Number(x)-1]?.[0]))];
     if(sources.some(x=>!x))throw Error("Invalid source selection");
-    if(sources.some(s=>s!=="USGS") && await rl.question("Type AUTHORIZED if you have verified automated republication rights for all selected feeds: ")!=="AUTHORIZED")return;
     const links=(await rl.question("Type LINKS for higher-cost URLs, or Enter for source names only: "))==="LINKS";
     console.log("Automated X posts incur charges. One source is enough. Up to "+dailyLimit+" attempts per rolling day.");
     if(await rl.question("Type LIVE @"+expected+" to enable new posts: ")==="LIVE @"+expected){
-      fs.writeFileSync(armed,JSON.stringify({handle:expected,id:session.id,sources,links,since:Date.now()}),{flag:"wx"});
+      fs.writeFileSync(armed,JSON.stringify({format:"original-v1",handle:expected,id:session.id,sources,links,since:Date.now()}),{flag:"wx"});
       console.log("Enabled. Use Pause-X.cmd to stop new posts.");
     } else console.log("Still in preview.");
   })().catch(e=>{console.error("Preview only.",/^(X HTTP \d+|Invalid .*|X handle mismatch)$/.test(e.message)?e.message:"Check Configure-X.cmd and app access.");process.exitCode=1})

@@ -96,8 +96,9 @@ function createStore(path,feeds=deskFeeds) {
   }
   function snapshot() {
     const all = states();
+    const live=x.mode();
     return {
-      publishing:{handle:x.mode()?.handle||null, recent:publisher.recent(db),
+      publishing:{handle:live?.handle||null, sources:live?.sources||[],recent:publisher.recent(db),
         trial:path===":memory:"?null:require("./trial.cjs").summary()},
       feeds: feeds.map(([name]) => ({
         name,
@@ -112,6 +113,6 @@ function createStore(path,feeds=deskFeeds) {
         .all(Date.now() - 48 * 60 * minute),
     };
   }
-  return { scan, record, snapshot, publish:()=>publisher.publish(db,snapshot().reports), close: () => db.close() };
+  return { scan, record, snapshot, publish:(rows)=>publisher.publish(db,rows||snapshot().reports), close: () => db.close() };
 }
 module.exports = { createStore };

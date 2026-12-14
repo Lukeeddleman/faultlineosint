@@ -35,7 +35,7 @@ async function poll() {
         const snapshot=store.snapshot();
         if(snapshot.publishing.trial?.checked<snapshot.publishing.trial?.end)await trial.tick(snapshot);
       }
-      await store.publish();
+      await store.publish(regional.combine(store.snapshot(),6000).reports);
     }
     exportReview(dashboard());
   } catch(error) {
