@@ -122,7 +122,9 @@ function parse(xml, feed, now = Date.now()) {
         url.searchParams.delete(key);
     const topic = classify(title);
     const id = createHash("sha256").update(url.href).digest("hex");
-    rows.push({ id, title, url: url.href, topic, published, source: feed[0] });
+    const summary = typeof item.description === "string"
+      ? item.description.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,600) : "";
+    rows.push({ id, title, url: url.href, topic, published, source: feed[0], summary });
   }
   return {
     rows,

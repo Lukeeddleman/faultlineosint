@@ -138,3 +138,26 @@ test("different places, magnitudes and later events remain separate",()=>{
    assert.equal(groupCoverage([quake,{...quake,...update}]).length,2);
  }
 });
+
+test("country-only headlines stay unpinned, named places use approximate geography",()=>{
+ const {location}=require("./public.cjs");
+ const bloomington=location("Shooting at Indiana mall","Police are investigating in Bloomington.");
+ assert.equal(bloomington.city,"Bloomington");
+ assert.equal(bloomington.division,"Indiana");
+ assert.equal(location("Protests in Milwaukee").city,"Milwaukee");
+ assert.equal(location("Transit shutdown in Austin, Texas").division,"Texas");
+ assert.equal(location("Parliament meets in Oslo, Norway").city,"Oslo");
+ assert.equal(location("Fighting in Khartoum, Sudan").city,"Khartoum");
+ assert.equal(location("Disruption in Texas").precision,"region");
+ assert.equal(location("US government shutdown").lat,undefined);
+ assert.equal(location("Rallies across the US").lon,undefined);
+ assert.equal(location("Protests in Bloomington").city,undefined);
+});
+test("grouped coverage retains the best supported location",()=>{
+ const a={topic:"Disasters",title:"Earthquake in China",country:"China",source:"NPR",publishedAt:now};
+ const b={...a,source:"BBC World",precision:"region",division:"Gansu",lat:36,lon:103};
+ const [event]=groupCoverage([a,b]);
+ assert.equal(event.division,"Gansu");
+ assert.equal(event.sourceCount,2);
+ assert.equal(groupCoverage([b,{...b,division:"Sichuan"}]).length,2);
+});

@@ -2,7 +2,7 @@
 
 The public site displays attributed RSS headlines. /api/reports fetches the same eleven feeds and uses the same keyword rules as the private monitor. It never reads SQLite or private review actions. The two views can differ with feed timing, edits, expired entries and local dismissals. Feed selection is automatic and does not establish accuracy. No posts are sent to X.
 
-The site checks every five minutes while visible. Vercel caches responses for five minutes with a five-minute stale revalidation window. Feed TTLs are also respected within a warm instance. headlines.json is a dated public-only startup snapshot. Browsers retain up to 3,000 headlines for 45 days. There is no shared historical archive. Country references are heuristic and use World Countries (ODbL), not incident coordinates.
+The site checks every five minutes while visible. Vercel caches responses for five minutes with a five-minute stale revalidation window. Feed TTLs are also respected within a warm instance. headlines.json is a dated public-only startup snapshot. Browsers retain up to 3,000 headlines for 45 days. There is no shared historical archive. Approximate markers use city and subdivision names in headlines and RSS summaries. Unresolved reports stay in the feed. Diamond markers estimate a regional center by averaging populated places. City data via all-the-cities, and engine/divisions.json adapted from https://download.geonames.org/export/dump/admin1CodesASCII.txt (GeoNames, CC BY 4.0). Country data via World Countries (ODbL).
 
 ## Run locally
 

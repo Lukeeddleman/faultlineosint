@@ -627,3 +627,4 @@ article .coverage{padding:0}
 .coverage a+a{margin-top:12px}
 .eventDetails{color:#cbd8e3;font-weight:550;font-size:12px;padding:6px 0}
 .sub{flex-wrap:wrap}
+.pin.regional:before{border-radius:2px;transform:rotate(45deg)}

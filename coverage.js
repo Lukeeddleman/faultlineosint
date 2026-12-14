@@ -29,6 +29,8 @@ function describeArticle(article) {
 function sameEvent(a,b) {
   const x=a.article, y=b.article;
   if (x.topic!==y.topic || x.country!==y.country || a.quake!==b.quake) return false;
+  if(x.division && y.division && x.division!==y.division)return false;
+  if(x.city && y.city && x.city!==y.city)return false;
   if(a.separate!==b.separate) return false;
   if(a.quake) {
     if(!x.country || Math.abs(x.publishedAt-y.publishedAt)>12*3600000) return false;
@@ -60,7 +62,9 @@ function groupCoverage(articles) {
   return groups.map((group,id)=>{
     const coverage=group.map(x=>x.article);
     const publishers=new Set(coverage.map(x=>sourceName(x.source)));
-    return {...coverage[0],id,coverage,sourceCount:publishers.size};
+    const best=coverage.find(a=>a.precision==="city")||coverage.find(a=>a.precision==="region");
+    const {city,division,lat,lon,precision}=best||{};
+    return {...coverage[0],city,division,lat,lon,precision,id,coverage,sourceCount:publishers.size};
   });
 }
 if(typeof module!=="undefined") module.exports={groupCoverage};

@@ -35,10 +35,10 @@ function positionReports() {
       button.className = "cluster";
       button.dataset.group = key;
       button.textContent = items.length;
-      button.title = "Zoom to " + members.map((r) => r.city).join(", ");
+      button.title = "Zoom to " + members.map(placeLabel).join(", ");
       button.setAttribute("aria-label", button.title);
       button.onclick = () => {
-        if(members.every(r=>r.country===members[0].country)) return showCountry(members);
+        if(members.every(r=>r.lat===members[0].lat && r.lon===members[0].lon) || detailed.getZoom()>=13) return showPlace(members);
         const bounds = new maplibregl.LngLatBounds();
         for (const r of members) bounds.extend([r.lon, r.lat]);
         detailed.fitBounds(bounds, {

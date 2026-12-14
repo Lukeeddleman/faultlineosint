@@ -291,6 +291,12 @@ function refreshWindow() {
 }
 setInterval(refreshWindow, 15000);
 document.addEventListener("visibilitychange", refreshWindow);
+function placeLabel(r){
+ return r.city||r.division||r.country||"";
+}
+function fullPlace(r){
+ return [...new Set([r.city,r.division,r.country].filter(Boolean))].join(", ");
+}
 function render(keep = false) {
   const prev = feed.scrollTop;
   const since = cutoff();
@@ -300,7 +306,7 @@ function render(keep = false) {
       (!onlySaved || isSaved(r)) &&
       (!region.value || r.region === region.value) &&
       topics.matches(r.topic) &&
-      [r.city,r.country,r.topic,...r.coverage.flatMap(a=>[a.title,a.source,sourceName(a.source)])]
+      [r.city,r.division,r.country,r.topic,...r.coverage.flatMap(a=>[a.title,a.source,sourceName(a.source)])]
         .join(" ")
         .toLowerCase()
         .includes(query.value.trim().toLowerCase()),
@@ -323,13 +329,14 @@ function render(keep = false) {
       el.dataset.id = r.id;
       el.onmouseenter = el.onfocusin = () => mark(r.id);
     }
-    pin.setAttribute("aria-label", r.city + " — " + r.title);
-    pin.append(document.createElement("span"));pin.firstChild.textContent = r.city;
+    pin.setAttribute("aria-label", placeLabel(r) + " — " + r.title);
+    pin.append(document.createElement("span"));pin.firstChild.textContent = placeLabel(r)+(r.precision==="region"?" · Region":"");
+    pin.classList.toggle("regional",r.precision==="region");
     pin.onclick = () => {
       if (detailed) {
         detailed.easeTo({
           center: [r.lon, r.lat],
-          zoom: Math.max(4, detailed.getZoom()),
+          zoom: Math.max(r.precision==="city"?9:6, detailed.getZoom()),
         });
         row.scrollIntoView({ block: "nearest" });
       }
@@ -339,17 +346,17 @@ function render(keep = false) {
     row.querySelector(".publisher").textContent=r.source;
     row.querySelector(".stamp").textContent=stamp.format(r.publishedAt)+" UTC";
     row.querySelector("strong").textContent=r.title;
-    row.querySelector(".sub").textContent=[r.topic,r.country].filter(Boolean).join(" · ");
+    row.querySelector(".sub").textContent=[r.topic,placeLabel(r),r.precision==="region"?"Region":""].filter(Boolean).join(" · ");
     row.lastChild.setAttribute("aria-label",(saved?"Unsave ":"Save ")+r.title);
     row.querySelector("svg").setAttribute("fill",saved?"currentColor":"none");
     row.firstChild.onclick = () => openReport(r);
     row.lastChild.onclick = () => toggle(r);
     if(r.coverage.length>1) attachCoverage(row,r);
-    if(r.country) points.append(pin);
+    if(r.precision) points.append(pin);
     feed.append(row);
   }
-  const mapped=visible.filter(r=>r.country).length;
-  $("#scope").textContent=mapped+" of "+visible.length+" events mapped by country";
+  const mapped=visible.filter(r=>r.precision).length;
+  $("#scope").textContent=mapped+" of "+visible.length+" mapped · Cities and regions (approx.)";
   if (!visible.length) {
     feed.innerHTML =
       '<div class="empty">' +
@@ -393,17 +400,17 @@ function openReport(r) {
   mark(r.id);
   if (location.hash !== "#report/" + r.slug)
     history.pushState(null, "", "#report/" + r.slug);
-  show('<span class="demo">Publisher report</span><h2></h2><b></b><p></p><a target="_blank" rel="noopener noreferrer">Read original ↗</a><hr><button id="locate">View country</button><button id="remember"></button>');
+  show('<span class="demo">Publisher report</span><h2></h2><b></b><p></p><a target="_blank" rel="noopener noreferrer">Read original ↗</a><hr><button id="locate">View on map</button><button id="remember"></button>');
   $("article h2").textContent=r.title;
   $("article b").textContent=r.source+" · "+stamp.format(r.publishedAt)+" UTC";
-  $("article p").textContent=r.topic+" · "+(r.country?"Country reference: "+r.country+". ":"")+"Fault Line has not independently verified this report.";
+  $("article p").textContent=r.topic+" · "+(r.precision?fullPlace(r)+" ("+(r.precision==="city"?"approximate city":"approximate region")+"). ":(r.country?r.country+". ":"")+"No reliable local position. ")+"Fault Line has not independently verified this report.";
   $("article a").href=r.url;
   if(r.coverage.length>1){
     $("article .demo").textContent=sourceCount(r);
     $("article a").replaceWith(coverageList(r));
   }
   $("#remember").textContent=isSaved(r)?"Remove from saved":"Save report";
-  $("#locate").hidden=!r.country;
+  $("#locate").hidden=!r.precision;
   $("#locate").onclick = () => {
     modal.close();
     r=reports.find(item=>item.coverage.some(a=>a.slug===r.slug))||r;
@@ -412,13 +419,13 @@ function openReport(r) {
       switchFeed(false);
     }
     stopZoom();
-    zoom = 3;
+    zoom = r.precision==="city"?8:5;
     lon = r.lon;
     lat = r.lat;
     if (detailed)
       detailed.easeTo({
         center: [lon, lat],
-        zoom: 4,
+        zoom: r.precision==="city"?9:6,
       });
     else draw();
     mark(r.id);
@@ -432,7 +439,7 @@ function openReport(r) {
   };
 }
 $("#about").onclick = $("#freshness").onclick = () => {
- show('<h2>Fault Line</h2><p id="health"></p><p>We filter public RSS headlines by topic. Each headline links to its publisher. Fault Line has not independently verified these reports. Similar headlines are grouped automatically by topic, location, wording and publication time. Open an event to compare sources. Counts reflect publishers, not independent confirmation.</p><p>Markers show countries mentioned in headlines, not exact incident locations. Ambiguous reports stay in the feed. Time filters use publication dates. History depends on available feeds and this browser’s saved data.</p><p>MapLibre and OpenFreeMap use OpenStreetMap data. The offline map uses Natural Earth. Country data from <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">World Countries (ODbL)</a>.</p>');
+ show('<h2>Fault Line</h2><p id="health"></p><p>We filter public RSS headlines by topic. Each headline links to its publisher. Fault Line has not independently verified these reports. Similar headlines are grouped automatically by topic, location, wording and publication time. Open an event to compare sources. Counts reflect publishers, not independent confirmation.</p><p>Markers estimate cities or regions from publisher headlines and summaries. Regional markers use the average position of populated places. They do not show exact incident sites. Unresolved locations stay in the feed. Place data adapted from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0) via all-the-cities and GeoNames administrative divisions. Time filters use publication dates. History depends on available feeds and this browser’s saved data.</p><p>MapLibre and OpenFreeMap use OpenStreetMap data. The offline map uses Natural Earth. Country data from <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">World Countries (ODbL)</a>.</p>');
  $("#health").textContent=$("#freshness").title;
 };
 $("#close").onclick = () => modal.close();
@@ -501,9 +508,9 @@ function attachCoverage(row,event){
    if(e.key==="Escape"&&!list.hidden){expand(false);button.focus()}
  });
 }
-function showCountry(members){
- show("<h2></h2><p>Reports mentioning this country</p>");
- $("article h2").textContent=members[0].country;
+function showPlace(members){
+ show("<h2></h2><p>Events in this area</p>");
+ $("article h2").textContent=placeLabel(members[0]);
  for(const r of members){
   const b=document.createElement("button");
   b.textContent=r.source+" · "+r.title;
@@ -512,7 +519,7 @@ function showCountry(members){
   $("article").append(b);
  }
 }
-const historyKey="faultline-public-v1";
+const historyKey="faultline-public-v2";
 let lastSuccess=0,fetching=false;
 function mergeReports(batch){
  const byId=new Map(articles.map(r=>[r.slug,r]));
@@ -521,12 +528,12 @@ function mergeReports(batch){
     typeof r.title!=="string" || typeof r.source!=="string" ||
     !Number.isFinite(r.publishedAt) || r.publishedAt>Date.now()+60000 ||
     !/^https:\/\//i.test(r.url) || !URL.canParse(r.url) ||
-    (r.country && (!Number.isFinite(r.lat)||!Number.isFinite(r.lon)))) continue;
+    (r.precision && (!Number.isFinite(r.lat)||!Number.isFinite(r.lon)))) continue;
   byId.set(r.slug,r);
  }
  articles=[...byId.values()].filter(r=>r.publishedAt>=Date.now()-45*86400000)
   .sort((a,b)=>b.publishedAt-a.publishedAt).slice(0,3000)
-  .map(r=>({...r,city:r.country||""}));
+  ;
  reports=groupCoverage(articles);
 }
 function indicate(label,description){

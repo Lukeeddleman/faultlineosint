@@ -1,6 +1,26 @@
 {
-  "checked": 1797230943151,
+  "checked": 1797231911923,
   "reports": [
+    {
+      "slug": "c41e6d4ebe089e2f3bd14d521df07becb7a537b7dbe7682ab92b318754b4772e",
+      "title": "Earthquake in China kills at least 61 as rescuers search in freezing temperatures",
+      "source": "NPR",
+      "publishedAt": 1797230784000,
+      "topic": "Disasters",
+      "url": "https://www.npr.org/2026/12/14/nx-s1-6077987/earthquake-northwest-china",
+      "country": "China",
+      "region": "Asia"
+    },
+    {
+      "slug": "bc48d3c8c07235ab4688e21db83ebdc3e8ff7c8584baa424a31b2bd5d4b1b4c1",
+      "title": "🔴 More than 60 people dead in 5.4 magnitude earthquake in northwestern China",
+      "source": "France 24",
+      "publishedAt": 1797228921000,
+      "topic": "Disasters",
+      "url": "https://www.france24.com/en/asia-pacific/20261214-39-dead-powerful-earthquake-north-western-china",
+      "country": "China",
+      "region": "Asia"
+    },
     {
       "slug": "36e69321e2225d4643734a3a642bb44814adef53d3b90fb8dea0993523279680",
       "title": "Iran claims drone attack on Kuwaiti airbase",
@@ -8,6 +28,20 @@
       "publishedAt": 1797226532000,
       "topic": "Conflict",
       "url": "https://www.aljazeera.com/news/2026/12/14/iran-claims-drone-attack-on-kuwaiti-airbase?traffic_source=rss"
+    },
+    {
+      "slug": "3b8a4affad3f6ce0e6367c7a80701596b04f06eb96cb2a5975c9d43440686616",
+      "title": "China earthquake kills 61 as rescuers search for survivors in freezing weather",
+      "source": "BBC World",
+      "publishedAt": 1797226416000,
+      "topic": "Disasters",
+      "url": "https://www.bbc.co.uk/news/articles/c6p9d30727jro",
+      "country": "China",
+      "region": "Asia",
+      "division": "Gansu",
+      "precision": "region",
+      "lat": 36.27986186046513,
+      "lon": 103.36772325581396
     },
     {
       "slug": "0ce8543c40645d11c71d2138a121e68ccf5a7b260b61671b491a2f6f45d8b3d6",
@@ -18,8 +52,10 @@
       "url": "https://www.aljazeera.com/video/newsfeed/2026/12/14/death-tolls-rises-after-earthquake-hits-northwest-china?traffic_source=rss",
       "country": "China",
       "region": "Asia",
-      "lat": 35,
-      "lon": 105
+      "division": "Gansu",
+      "precision": "region",
+      "lat": 36.27986186046513,
+      "lon": 103.36772325581396
     },
     {
       "slug": "4b54898742eccd89292f628e7bf0adbd0b469afcb3336bfbfa341e383c6e7e83",
@@ -38,8 +74,10 @@
       "url": "https://www.theguardian.com/world/2026/dec/14/china-earthquake-kills-gansu-rescuers-race-to-find-survivors-in-sub-zero-temperatures",
       "country": "China",
       "region": "Asia",
-      "lat": 35,
-      "lon": 105
+      "division": "Gansu",
+      "precision": "region",
+      "lat": 36.27986186046513,
+      "lon": 103.36772325581396
     },
     {
       "slug": "ea85ad9be19635bd9d8c8f56d3865f328d0501afd5dcdee2ba2ac8c446961b81",
@@ -49,9 +87,7 @@
       "topic": "Cyber",
       "url": "https://www.theguardian.com/business/2026/dec/14/woolworths-suffers-180m-hit-after-cyber-attack-as-supermarket-warns-of-further-losses",
       "country": "Australia",
-      "region": "Oceania",
-      "lat": -27,
-      "lon": 133
+      "region": "Oceania"
     },
     {
       "slug": "825bf0e02fe5d98246eaf66bd0827e613cf6abf3fc7953d57b51d2ed6ba2a82c",
@@ -61,21 +97,7 @@
       "topic": "Cyber",
       "url": "https://www.aljazeera.com/news/2026/12/14/australias-albanese-calls-for-human-oversight-as-ai-cyberattacks-escalate?traffic_source=rss",
       "country": "Australia",
-      "region": "Oceania",
-      "lat": -27,
-      "lon": 133
-    },
-    {
-      "slug": "bc48d3c8c07235ab4688e21db83ebdc3e8ff7c8584baa424a31b2bd5d4b1b4c1",
-      "title": "Scores dead as powerful earthquake strikes north-western China",
-      "source": "France 24",
-      "publishedAt": 1797217713000,
-      "topic": "Disasters",
-      "url": "https://www.france24.com/en/asia-pacific/20261214-39-dead-powerful-earthquake-north-western-china",
-      "country": "China",
-      "region": "Asia",
-      "lat": 35,
-      "lon": 105
+      "region": "Oceania"
     },
     {
       "slug": "1eef54e025ac49cd0215256fa552545f5cba6ac828279fb2894c0caa037e2087",
@@ -85,9 +107,7 @@
       "topic": "Disasters",
       "url": "https://www.aljazeera.com/news/2026/12/14/earthquake-in-northwest-china-kills-at-least-39?traffic_source=rss",
       "country": "China",
-      "region": "Asia",
-      "lat": 35,
-      "lon": 105
+      "region": "Asia"
     },
     {
       "slug": "a848bdd7b5b81fcf991dec2ca398e8bb6f148d2370a339316270de451aabb1ac",
@@ -98,8 +118,10 @@
       "url": "https://www.aljazeera.com/news/2026/12/14/forty-indian-coal-miners-feared-trapped-after-mine-explosion?traffic_source=rss",
       "country": "India",
       "region": "Asia",
-      "lat": 20,
-      "lon": 77
+      "division": "West Bengal",
+      "precision": "region",
+      "lat": 23.497221581632658,
+      "lon": 88.1336516836735
     },
     {
       "slug": "1d83f2be7dbe1dfb1d265950ea28edfd6af718865874b1cec68fa9e720c01f1a",
@@ -110,8 +132,11 @@
       "url": "https://www.theguardian.com/us-news/2026/dec/13/bloomington-indiana-shooting-report-mall-police",
       "country": "United States",
       "region": "Americas",
-      "lat": 38,
-      "lon": -97
+      "city": "Bloomington",
+      "division": "Indiana",
+      "lat": 39.16533,
+      "lon": -86.52639,
+      "precision": "city"
     },
     {
       "slug": "ef9ffdd1a3ea4be451307a9e24d7d77663bc645cfa451491377d3e9d2ba4a537",
@@ -119,7 +144,14 @@
       "source": "Guardian US",
       "publishedAt": 1797209381000,
       "topic": "Cyber",
-      "url": "https://www.theguardian.com/us-news/2026/dec/13/ai-leaders-g20-meeting-miami-cyberattacks"
+      "url": "https://www.theguardian.com/us-news/2026/dec/13/ai-leaders-g20-meeting-miami-cyberattacks",
+      "country": "United States",
+      "region": "Americas",
+      "city": "Miami",
+      "division": "Florida",
+      "lat": 25.77427,
+      "lon": -80.19366,
+      "precision": "city"
     },
     {
       "slug": "bfdefa97f6ce080b397bbcc7d2be23183daa181af78b05c08e26175c209ff231",
@@ -137,9 +169,7 @@
       "topic": "Disasters",
       "url": "https://www.aljazeera.com/news/2026/12/13/indonesia-military-helicopter-crash-kills-six-soldiers-injures-another?traffic_source=rss",
       "country": "Indonesia",
-      "region": "Asia",
-      "lat": -5,
-      "lon": 120
+      "region": "Asia"
     },
     {
       "slug": "91636945b551ff2b3f4b865d79c4015fc1ad67870f6c1ad941c0aa776bb884d2",
@@ -150,8 +180,10 @@
       "url": "https://www.france24.com/en/asia-pacific/20261213-about-40-indian-miners-trapped-after-explosion-in-coal-mine",
       "country": "India",
       "region": "Asia",
-      "lat": 20,
-      "lon": 77
+      "division": "West Bengal",
+      "precision": "region",
+      "lat": 23.497221581632658,
+      "lon": 88.1336516836735
     },
     {
       "slug": "f7e0c6c002ad97d7baefc10fa7d8b3f6d2060d75d6186d316e19a34fd34fc627",
@@ -162,20 +194,26 @@
       "url": "https://www.bbc.co.uk/news/articles/cm4gn5dd5w29o",
       "country": "Serbia",
       "region": "Europe",
-      "lat": 44,
-      "lon": 21
+      "city": "Barič",
+      "division": "Central Serbia",
+      "lat": 44.6507,
+      "lon": 20.25941,
+      "precision": "city"
     },
     {
       "slug": "f54855ddb53dff333c6c336c2d5ef99eeccc29e8531b487111811d81dda01798",
       "title": "Family of chef killed in NYC subway attack calls for unity as rallies honour him across US",
-      "source": "BBC US & Canada",
+      "source": "BBC World",
       "publishedAt": 1797189738000,
       "topic": "Violence",
       "url": "https://www.bbc.co.uk/news/articles/c9n70n1j32m6o",
       "country": "United States",
       "region": "Americas",
-      "lat": 38,
-      "lon": -97
+      "city": "New York City",
+      "division": "New York",
+      "lat": 40.71427,
+      "lon": -74.00597,
+      "precision": "city"
     },
     {
       "slug": "10f6498cbef06fb4896b7d8fd654862db202aae0254cd01c2b8f85d83346183b",
@@ -186,8 +224,11 @@
       "url": "https://www.theguardian.com/us-news/2026/dec/13/woman-killed-off-duty-border-patrol-officer-san-francisco",
       "country": "United States",
       "region": "Americas",
-      "lat": 38,
-      "lon": -97
+      "city": "San Francisco",
+      "division": "California",
+      "lat": 37.77493,
+      "lon": -122.41942,
+      "precision": "city"
     },
     {
       "slug": "ca39f70fd22f555da2a2b3164b7688ba2516330d5cedafadab380b6a143694c1",
@@ -198,8 +239,11 @@
       "url": "https://www.theguardian.com/world/2026/dec/13/violence-chants-of-death-to-arabs-israeli-anti-government-protest",
       "country": "Israel",
       "region": "Asia",
-      "lat": 31.47,
-      "lon": 35.13
+      "city": "Tel Aviv",
+      "division": "Tel Aviv",
+      "lat": 32.08088,
+      "lon": 34.78057,
+      "precision": "city"
     },
     {
       "slug": "fecdcd26942590b2802f5e2443572176f621d33a1ebe670fb993dc7f512bd8c1",
@@ -209,9 +253,7 @@
       "topic": "Civil unrest",
       "url": "https://www.theguardian.com/us-news/video/2026/dec/13/demonstrators-rally-across-the-us-to-honor-chinese-american-chef-killed-in-subway-attack-video",
       "country": "United States",
-      "region": "Americas",
-      "lat": 38,
-      "lon": -97
+      "region": "Americas"
     },
     {
       "slug": "57d44736536105fa5c0bf2754d2db573144bf0aa0f84c36d4c188fdf852874fe",
@@ -219,7 +261,13 @@
       "source": "Guardian World",
       "publishedAt": 1797166044000,
       "topic": "Violence",
-      "url": "https://www.theguardian.com/world/2026/dec/13/public-inquiry-orders-analysis-images-of-afghans-killed-in-sas-raids"
+      "url": "https://www.theguardian.com/world/2026/dec/13/public-inquiry-orders-analysis-images-of-afghans-killed-in-sas-raids",
+      "country": "Afghanistan",
+      "region": "Asia",
+      "division": "Helmand",
+      "precision": "region",
+      "lat": 31.634351,
+      "lon": 64.236758
     },
     {
       "slug": "de16b3d75518077a51495c9937035b052398bbad17f46a3514515042907e7e8f",
@@ -230,16 +278,10 @@
       "url": "https://www.npr.org/2026/12/13/nx-s1-6077374/protest-against-israels-new-government",
       "country": "Israel",
       "region": "Asia",
-      "lat": 31.47,
-      "lon": 35.13
-    },
-    {
-      "slug": "29d9f846b1b2865b98511768a90aedc81ceb8614db4eb17c60325cee61af89a9",
-      "title": "New law bans Japanese princess from becoming empress, prompting protests",
-      "source": "NPR",
-      "publishedAt": 1797152845000,
-      "topic": "Civil unrest",
-      "url": "https://www.npr.org/2026/12/13/nx-s1-6077346/japanese-princess-banned-from-becoming-empress"
+      "division": "Tel Aviv",
+      "precision": "region",
+      "lat": 32.08217199999999,
+      "lon": 34.81343866666666
     },
     {
       "slug": "69e168621df9b11b8fb1f7cf595951690b1f2ecf862332d9ac12cbfb02b60f4f",
@@ -258,8 +300,11 @@
       "url": "https://www.bbc.co.uk/news/articles/cjy5xd7173v7o",
       "country": "United States",
       "region": "Americas",
-      "lat": 38,
-      "lon": -97
+      "city": "Milwaukee",
+      "division": "Wisconsin",
+      "lat": 43.0389,
+      "lon": -87.90647,
+      "precision": "city"
     },
     {
       "slug": "2aacc0ee1dba9b1c65893cd0757e29cd6aa6ec8d381e2780eaa68cc2fca21f28",
@@ -270,8 +315,11 @@
       "url": "https://www.bbc.co.uk/news/articles/crjeqjz25z27o",
       "country": "Serbia",
       "region": "Europe",
-      "lat": 44,
-      "lon": 21
+      "city": "Barič",
+      "division": "Central Serbia",
+      "lat": 44.6507,
+      "lon": 20.25941,
+      "precision": "city"
     },
     {
       "slug": "a2f5dd471adbd44c7ab3449df35968f8b1d5c71b9b70bd75a3183e33d3c9c33c",
@@ -281,9 +329,7 @@
       "topic": "Politics",
       "url": "https://www.bbc.co.uk/news/articles/c9772g3v4ng6o",
       "country": "Belgium",
-      "region": "Europe",
-      "lat": 50.83333333,
-      "lon": 4
+      "region": "Europe"
     },
     {
       "slug": "1db77c3fa3da46a5080cdd4ba3ddf82c92652f3a3cf3d71cd10dee1b10d8a667",
@@ -293,9 +339,7 @@
       "topic": "Politics",
       "url": "https://www.bbc.co.uk/news/articles/cwj0538ngd21o",
       "country": "United States",
-      "region": "Americas",
-      "lat": 38,
-      "lon": -97
+      "region": "Americas"
     },
     {
       "slug": "5c6824066ad9658c236c64c31692faa391bca1622b80ba022ba611448311fada",
@@ -330,8 +374,11 @@
       "url": "https://www.bbc.co.uk/news/articles/cq4gnd3v81dro",
       "country": "United States",
       "region": "Americas",
-      "lat": 38,
-      "lon": -97
+      "city": "Milwaukee",
+      "division": "Wisconsin",
+      "lat": 43.0389,
+      "lon": -87.90647,
+      "precision": "city"
     },
     {
       "slug": "15777dabaecf73c1b0c898bac9704b7a44567670d298f6f46e1bd905803ccaa1",
@@ -342,14 +389,6 @@
       "url": "https://www.bleepingcomputer.com/news/security/mobile-apps-are-on-the-front-line-of-financial-cybercrime/"
     },
     {
-      "slug": "c9a78785354eaca0536117a8886ea9e18a38dd49892e963e81f9ae9e94d62d0b",
-      "title": "Gaza doctors save baby delivered from mother killed in Israeli air strike",
-      "source": "BBC World",
-      "publishedAt": 1797079479000,
-      "topic": "Conflict",
-      "url": "https://www.bbc.co.uk/news/articles/c6y4jkvm2lkvo"
-    },
-    {
       "slug": "fb38fcd8510a602e7fa658d1514b830b05a46e78d36bb6b033efc19c0479051f",
       "title": "Bringing war-torn Gaza’s historic Firas Market back to life",
       "source": "UN News",
@@ -357,9 +396,7 @@
       "topic": "Conflict",
       "url": "https://news.un.org/feed/view/en/story/2026/12/1168987",
       "country": "Palestine",
-      "region": "Asia",
-      "lat": 31.9,
-      "lon": 35.2
+      "region": "Asia"
     },
     {
       "slug": "483f937385b5f7fd4d1c8c2382854e6b281c6bb4cf4a6f2953fb41835bfa3db7",
