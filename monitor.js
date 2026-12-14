@@ -1,0 +1,423 @@
+const $ = (s) => document.querySelector(s);
+const atlas = WORLD_DATA;
+const reports = REPORT_DATA.map(
+  (
+    [
+      time,
+      city,
+      country,
+      lon,
+      lat,
+      region,
+      topic,
+      status,
+      title,
+      summary,
+      sources,
+    ],
+    id,
+  ) => ({
+    id,
+    time,
+    city,
+    country,
+    lon,
+    lat,
+    region,
+    topic,
+    status,
+    title,
+    summary,
+    sources: sources.split("|"),
+    slug: city.toLowerCase().replaceAll(" ", "-") + "-" + time.replace(":", ""),
+  }),
+);
+const colors = {
+  Conflict: "#ff5854",
+  Protests: "#f8ad50",
+  Politics: "#8bb6ff",
+  Infrastructure: "#59c9bf",
+};
+const statusColors = {
+  Verified: "#6ad2ad",
+  Developing: "#f0bc76",
+  Unconfirmed: "#bac2cd",
+};
+const region = $("#region"),
+  topic = $("#topic"),
+  query = $("#query"),
+  feed = $("#feed"),
+  points = $("#points"),
+  modal = $("dialog");
+let bookmarks = new Set(),
+  onlySaved = false,
+  visible = [],
+  hot = 0;
+try {
+  bookmarks = new Set(
+    JSON.parse(localStorage.getItem("faultline-demo") || "[]"),
+  );
+} catch {}
+function tick() {
+  $("#clock").textContent = new Date().toISOString().slice(11, 19) + " UTC";
+}
+tick();
+setInterval(tick, 1000);
+const canvas = $("canvas"),
+  ctx = canvas.getContext("2d");
+const { scale, translate } = atlas.transform;
+const paths = atlas.arcs.map((arc) => {
+  let x = 0,
+    y = 0;
+  return arc.map(([dx, dy]) => [
+    (x += dx) * scale[0] + translate[0],
+    (y += dy) * scale[1] + translate[1],
+  ]);
+});
+const land = new Path2D();
+for (const g of atlas.objects.countries.geometries) {
+  if (g.properties.name === "Antarctica") continue;
+  for (const poly of g.type === "Polygon" ? [g.arcs] : g.arcs) {
+    for (const ring of poly) {
+      let previous,
+        offset = 0;
+      for (const n of ring) {
+        const pts = n < 0 ? paths[~n].slice().reverse() : paths[n];
+        for (const [x, y] of pts) {
+          if (previous === undefined) land.moveTo(x, y);
+          else {
+            if (x - previous > 180) offset -= 360;
+            if (x - previous < -180) offset += 360;
+            land.lineTo(x + offset, y);
+          }
+          previous = x;
+        }
+      }
+      land.closePath();
+    }
+  }
+}
+let zoom = 1,
+  lon = 9,
+  lat = 14,
+  w,
+  h,
+  sx,
+  sy;
+const X = (x) => w / 2 + (x - lon) * sx,
+  Y = (y) => h / 2 - (y - lat) * sy;
+function draw() {
+  w = canvas.clientWidth;
+  h = canvas.clientHeight;
+  if (!w || !h) return;
+  const d = Math.min(devicePixelRatio, 2);
+  if (
+    canvas.width !== Math.round(w * d) ||
+    canvas.height !== Math.round(h * d)
+  ) {
+    canvas.width = Math.round(w * d);
+    canvas.height = Math.round(h * d);
+  }
+  sx = (w / 336) * zoom;
+  sy = Math.min(h / 168, w / 230) * zoom;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = "#19212a";
+  ctx.lineWidth = 0.65;
+  ctx.beginPath();
+  for (let i = -180; i <= 180; i += 15) {
+    ctx.moveTo(X(i), 0);
+    ctx.lineTo(X(i), h);
+    ctx.moveTo(0, Y(i));
+    ctx.lineTo(w, Y(i));
+  }
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(X(0), Y(0));
+  ctx.scale(sx, -sy);
+  ctx.fillStyle = "#303b46";
+  ctx.fill(land, "evenodd");
+  ctx.strokeStyle = "#56616c";
+  ctx.lineWidth = 0.65 / sx;
+  ctx.stroke(land);
+  ctx.restore();
+  ctx.textAlign = "center";
+  function label(name, x, y, ocean = false) {
+    ctx.fillStyle = ocean ? "#536273" : "#9eabb8";
+    ctx.font = (ocean ? "italic " : "500 ") + (w < 550 ? 8 : 11) + "px Inter";
+    ctx.fillText(name, X(x), Y(y));
+  }
+  if (zoom < 1.8) {
+    for (const [name, x, y] of [
+      ["NORTH AMERICA", -106, 53],
+      ["SOUTH AMERICA", -58, -13],
+      ["EUROPE", 12, 50],
+      ["AFRICA", 16, 11],
+      ["ASIA", 88, 51],
+      ["OCEANIA", 143, -25],
+    ]) {
+      if (w > 600) label(name.split("").join(" "), x, y);
+    }
+    if (w > 650) {
+      label("North Atlantic", -41, 33, true);
+      label("Indian Ocean", 78, -23, true);
+      label("Pacific Ocean", -128, -9, true);
+    }
+  } else {
+    for (const [n, x, y] of [
+      ["Canada", -112, 56],
+      ["United States", -102, 38],
+      ["Brazil", -50, -11],
+      ["Australia", 134, -25],
+      ["China", 101, 35],
+      ["India", 78, 20],
+      ["Russia", 83, 58],
+      ["Algeria", 3, 27],
+      ["Libya", 18, 27],
+      ["Türkiye", 34, 39],
+      ["Iran", 53, 32],
+      ["Argentina", -68, -44],
+      ["France", 2, 47],
+      ["Kazakhstan", 67, 48],
+      ["Sudan", 30, 15],
+      ["Ukraine", 31, 49],
+      ["Egypt", 30, 26],
+    ])
+      label(n, x, y);
+  }
+  for (const el of points.children) {
+    const r = reports[el.dataset.id];
+    el.style.left = X(r.lon) + "px";
+    el.style.top = Y(r.lat) + "px";
+  }
+}
+function resetMap() {
+  zoom = 1;
+  lon = 9;
+  lat = 14;
+  draw();
+}
+function resize(f, x = w / 2, y = h / 2) {
+  const z = Math.max(1, Math.min(8, zoom * f));
+  lon += ((x - w / 2) / sx) * (1 - zoom / z);
+  lat -= ((y - h / 2) / sy) * (1 - zoom / z);
+  zoom = z;
+  if (zoom === 1) resetMap();
+  else draw();
+}
+$("#plus").onclick = () => resize(1.5);
+$("#minus").onclick = () => resize(1 / 1.5);
+$("#home").onclick = resetMap;
+$("#expand").onclick = () => document.body.classList.toggle("full");
+canvas.onwheel = (e) => {
+  e.preventDefault();
+  resize(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.offsetX, e.offsetY);
+};
+canvas.onpointerdown = (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  const x = e.clientX,
+    y = e.clientY,
+    a = lon,
+    b = lat;
+  canvas.onpointermove = (m) => {
+    lon = Math.max(-180, Math.min(180, a - (m.clientX - x) / sx));
+    lat = Math.max(-60, Math.min(80, b + (m.clientY - y) / sy));
+    draw();
+  };
+};
+canvas.onlostpointercapture = () => (canvas.onpointermove = null);
+new ResizeObserver(draw).observe(canvas);
+document.fonts.ready.then(draw);
+for (const key of ["region", "topic"]) {
+  for (const v of [...new Set(reports.map((r) => r[key]))].sort())
+    $("#" + key).add(new Option(v, v));
+  $("#" + key).onchange = () => {
+    resetMap();
+    render();
+  };
+}
+for (const [t, c] of Object.entries(colors)) {
+  const b = document.createElement("button");
+  b.innerHTML = '<i style="--color:' + c + '"></i>' + t;
+  b.onclick = () => {
+    topic.value = topic.value === t ? "" : t;
+    topic.onchange();
+  };
+  $("#legend").append(b);
+}
+function mark(id) {
+  hot = id;
+  document
+    .querySelectorAll("[data-id]")
+    .forEach((el) => el.classList.toggle("hot", +el.dataset.id === id));
+}
+function toggle(r) {
+  if (bookmarks.has(r.slug)) bookmarks.delete(r.slug);
+  else bookmarks.add(r.slug);
+  try {
+    localStorage.setItem("faultline-demo", JSON.stringify([...bookmarks]));
+  } catch {}
+  render(true);
+}
+function render(keep = false) {
+  const prev = feed.scrollTop;
+  visible = reports.filter(
+    (r) =>
+      (!onlySaved || bookmarks.has(r.slug)) &&
+      (!region.value || r.region === region.value) &&
+      (!topic.value || r.topic === topic.value) &&
+      [r.title, r.city, r.country, r.topic, r.status, r.summary]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.value.trim().toLowerCase()),
+  );
+  $("#count").textContent = visible.length;
+  $("h1").textContent = onlySaved ? "Saved reports" : "Latest reports";
+  $("#monitor").classList.toggle("active", !onlySaved);
+  $("#saved").classList.toggle("active", onlySaved);
+  for (const b of $("#legend").children)
+    b.classList.toggle("off", !!topic.value && b.textContent !== topic.value);
+  feed.replaceChildren();
+  points.replaceChildren();
+  for (const r of visible) {
+    const pin = document.createElement("button"),
+      row = document.createElement("div"),
+      saved = bookmarks.has(r.slug);
+    pin.className = "pin";
+    row.className = "row";
+    for (const el of [pin, row]) {
+      el.style.setProperty("--color", colors[r.topic]);
+      el.dataset.id = r.id;
+      el.onmouseenter = el.onfocusin = () => mark(r.id);
+    }
+    pin.setAttribute("aria-label", r.city + " — " + r.title);
+    pin.innerHTML = "<span>" + r.city + "</span>";
+    pin.onclick = () => openReport(r);
+    row.innerHTML =
+      '<button class="open"><span class="meta"><i></i>' +
+      r.country +
+      '<span class="stamp">' +
+      r.time +
+      " UTC</span></span><strong>" +
+      r.title +
+      '</strong><span class="sub"><span class="status" style="--color:' +
+      statusColors[r.status] +
+      '">' +
+      r.status +
+      "</span>· " +
+      r.topic +
+      " · " +
+      r.sources.length +
+      " source" +
+      (r.sources.length > 1 ? "s" : "") +
+      '</span></button><button class="save" aria-label="' +
+      (saved ? "Unsave" : "Save") +
+      " " +
+      r.city +
+      '"><svg width="17" height="18" viewBox="0 0 20 22" fill="' +
+      (saved ? "currentColor" : "none") +
+      '" stroke="currentColor" stroke-width="1.6"><path d="M4 3Q4 2 5 2H15Q16 2 16 3V19L10 15L4 19Z"/></svg></button>';
+    row.firstChild.onclick = () => openReport(r);
+    row.lastChild.onclick = () => toggle(r);
+    points.append(pin);
+    feed.append(row);
+  }
+  if (!visible.length) {
+    feed.innerHTML =
+      '<div class="empty">' +
+      (onlySaved && !bookmarks.size
+        ? "No saved reports yet. Use the bookmark beside a headline to save it here."
+        : "No reports match these filters.") +
+      "<br><button>Show all reports</button></div>";
+    feed.querySelector("button").onclick = () => switchFeed(false);
+  }
+  feed.scrollTop = keep ? prev : 0;
+  mark(keep ? hot : visible[0]?.id);
+  draw();
+}
+function switchFeed(saved) {
+  onlySaved = saved;
+  region.value = topic.value = query.value = "";
+  query.hidden = true;
+  document.body.classList.remove("full");
+  resetMap();
+  render();
+}
+$("#monitor").onclick = () => switchFeed(false);
+$("#saved").onclick = () => switchFeed(true);
+$("#search").onclick = () => {
+  query.hidden = !query.hidden;
+  if (query.hidden) {
+    query.value = "";
+    render();
+  } else query.focus();
+};
+query.oninput = () => render();
+function show(html) {
+  $("article").innerHTML = html;
+  if (!modal.open) modal.showModal();
+}
+function openReport(r) {
+  mark(r.id);
+  if (location.hash !== "#demo/" + r.slug)
+    history.pushState(null, "", "#demo/" + r.slug);
+  show(
+    '<span class="demo">Fictional report · Demo</span><h2>' +
+      r.title +
+      "</h2><b>" +
+      r.city +
+      ", " +
+      r.country +
+      " · " +
+      r.time +
+      " UTC</b><p>" +
+      r.summary +
+      '</p><b style="color:' +
+      statusColors[r.status] +
+      '">' +
+      r.status +
+      "</b> · " +
+      r.topic +
+      "<hr><b>Simulated sources</b><ul>" +
+      r.sources.map((s) => "<li>" + s + "</li>").join("") +
+      '</ul><button id="locate">View on map</button><button id="remember">' +
+      (bookmarks.has(r.slug) ? "Remove from saved" : "Save report") +
+      "</button>",
+  );
+  $("#locate").onclick = () => {
+    modal.close();
+    if (!visible.includes(r)) switchFeed(false);
+    zoom = 3;
+    lon = r.lon;
+    lat = r.lat;
+    draw();
+    mark(r.id);
+    feed
+      .querySelector('[data-id="' + r.id + '"]')
+      .scrollIntoView({ block: "nearest" });
+  };
+  $("#remember").onclick = () => {
+    toggle(r);
+    openReport(r);
+  };
+}
+$("#about").onclick = () =>
+  show(
+    '<span class="demo">Preview</span><h2>Fault Line</h2><p>Independent coverage of conflict, protests, politics and disruptions around the world. All reports and sources here are fictional. The clock shows current UTC. Report times belong to a sample day.</p><b>How we label reports</b><p>Unconfirmed — one initial account without independent confirmation.</p><p>Developing — multiple accounts with key details still unresolved.</p><p>Verified — independent evidence supports the central claim.</p><p>Markers represent cities. Geography from Natural Earth via World Atlas. Bookmarks stay in this browser.</p>',
+  );
+$("#close").onclick = () => modal.close();
+modal.onclick = (e) => {
+  if (e.target === modal) modal.close();
+};
+modal.onclose = () => {
+  if (location.hash)
+    history.replaceState(null, "", location.href.split("#")[0]);
+};
+function route() {
+  const r = reports.find((x) => "#demo/" + x.slug === location.hash);
+  if (r) openReport(r);
+  else modal.close();
+}
+window.onhashchange = route;
+render();
+route();
