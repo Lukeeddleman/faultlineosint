@@ -5,6 +5,7 @@ const http=require("node:http");
 const path=require("node:path");
 const dir=path.resolve(__dirname,"../.faultline");
 const armed=path.join(dir,"live.json");
+const dailyLimit=30;
 const expected="faultlineosint";
 const redirect="https://www.faultlineosint.org/api/x-callback";
 const tokenFile=path.join(dir,"x.dpapi");
@@ -104,7 +105,7 @@ function authorize(client_id,open){
     server.listen(4318,"127.0.0.1",()=>open("https://x.com/i/oauth2/authorize?"+params));
   });
 }
-module.exports={mode,pause,client,connect,exchange,authorize,protect};
+module.exports={dailyLimit,mode,pause,client,connect,exchange,authorize,protect};
 
 if(require.main===module){
   const {feeds}=require("./feeds.cjs");
@@ -133,7 +134,7 @@ if(require.main===module){
     const sources=input.trim().split(/\s+/).map(x=>feeds[Number(x)-1]?.[0]);
     if(sources.some(x=>!x))throw Error("Invalid source selection");
     const links=(await rl.question("Type LINKS for higher-cost URLs, or Enter for source names only: "))==="LINKS";
-    console.log("Automated X posts incur charges. One source is enough. Up to 12 attempts per rolling day.");
+    console.log("Automated X posts incur charges. One source is enough. Up to "+dailyLimit+" attempts per rolling day.");
     if(await rl.question("Type LIVE @"+expected+" to enable new posts: ")==="LIVE @"+expected){
       fs.writeFileSync(armed,JSON.stringify({handle:expected,id:session.id,sources,links,since:Date.now()}),{flag:"wx"});
       console.log("Enabled. Use Pause-X.cmd to stop new posts.");

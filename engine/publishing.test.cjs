@@ -62,13 +62,17 @@ test("budget, cooldown, source restrictions and staleness",async t=>{
   await publish(db,[{...article(),source:"BBC US & Canada"}],driver,now);
   await publish(db,[{...article(),published:now-3600000}],driver,now);
   assert.equal(sent.length,0);
-  for(let i=0;i<13;i++){
+  for(let i=0;i<31;i++){
     const at=now+i*120000;
     const row={...article(i),published:at-1};
     await publish(db,[row],driver,at);
-    if(!i)await publish(db,[article(30,"Tsunami in Japan")],driver,at+1000);
+    if(!i)await publish(db,[article(99,"Tsunami in Japan")],driver,at+1000);
   }
-  assert.equal(sent.length,12);
+  assert.equal(sent.length,30);
+  assert.equal(recent(db)[0].status,"queued");
+  const later=now+86400000;
+  await publish(db,[{...article(101),published:later-1}],driver,later);
+  assert.equal(sent.length,31);
 });
 test("rejects mention injection, speculative and overlength headlines",()=>{
   for(const title of ["Earthquake @test","Earthquake rumor?","Earthquake "+ "x".repeat(300),"Earthquake analysis","Earthquake example.com"])

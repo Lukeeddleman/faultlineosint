@@ -78,7 +78,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
   // Reserve before network I/O. A lost reply or a crash must not resend a post.
   const claimed=db.prepare("UPDATE outbox SET status='sending', attempted=? WHERE slug=? AND status='queued' "+
     "AND NOT EXISTS(SELECT 1 FROM outbox WHERE attempted>?) "+
-    "AND (SELECT count(*) FROM outbox WHERE attempted>?)<12").run(now,next.slug,now-2*minute,now-day);
+    "AND (SELECT count(*) FROM outbox WHERE attempted>?)<?").run(now,next.slug,now-2*minute,now-day,x.dailyLimit);
   if(!claimed.changes)return;
   try{
     const id=await api.post(next.text);
