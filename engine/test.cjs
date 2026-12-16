@@ -167,8 +167,8 @@ test("regional sources preserve the core when private monitor URLs match",async 
   t.after(()=>regional.close());
   const sources=require("./regional.json");
   const {deskFeeds}=require("./feeds.cjs");
-  assert.equal(sources.length,16);
-  assert.equal(new Set([...deskFeeds,...sources].map(f=>f[1])).size,32);
+  assert.equal(sources.length,29);
+  assert.equal(new Set([...deskFeeds,...sources].map(f=>f[1])).size,45);
   t.mock.method(globalThis,"fetch",async address=>{
     const feed=sources.find(f=>f[1]===address);
     return new Response(rss(item("https://"+feed[2]+"/report","Earthquake disrupts city&#8217;s power")));
@@ -176,13 +176,13 @@ test("regional sources preserve the core when private monitor URLs match",async 
   await regional.scan();
   const core={reports:[],feeds:[],publishing:{recent:[]}};
   const combined=regional.combine(core);
-  assert.equal(combined.reports.length,16);
+  assert.equal(combined.reports.length,29);
   assert.ok(combined.reports.every(r=>r.regional && !r.title.includes("&#")));
   assert.deepEqual(core,{reports:[],feeds:[],publishing:{recent:[]}});
   core.reports.push({...combined.reports[0],regional:false});
   const merged=regional.combine(core);
-  assert.equal(merged.reports.length,16);
-  assert.equal(merged.reports.filter(r=>r.regional).length,15);
+  assert.equal(merged.reports.length,29);
+  assert.equal(merged.reports.filter(r=>r.regional).length,28);
   assert.equal(merged.publishing.recent.length,0);
 });
 test("public collector uses the publisher roster, isolates failures and shares simultaneous refreshes",async t=>{
@@ -199,8 +199,8 @@ test("public collector uses the publisher roster, isolates failures and shares s
   const [result,second]=await Promise.all([collect(),collect()]);
   assert.deepEqual(calls,publishingFeeds.map(f=>f[1]));
   assert.equal(result,second);
-  assert.equal(result.total,32);
-  assert.equal(result.healthy,31);
+  assert.equal(result.total,45);
+  assert.equal(result.healthy,44);
   assert.deepEqual(result.unavailable,[{source:"NPR",reason:"HTTP 503"}]);
   for(const source of ["BBC World","CNA","Dawn","The Kyiv Independent"]){
     assert.ok(result.reports.some(r=>r.source===source && r.title.includes("city’s")));

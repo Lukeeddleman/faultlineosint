@@ -8,6 +8,7 @@ function createStore(path,feeds=deskFeeds) {
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
  CREATE TABLE IF NOT EXISTS reports(id TEXT PRIMARY KEY, title TEXT, url TEXT UNIQUE, source TEXT, topic TEXT, published INTEGER, seen INTEGER, changed INTEGER);
  CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, kind TEXT);
+ CREATE TABLE IF NOT EXISTS media_links(id TEXT PRIMARY KEY, links TEXT);
  CREATE TABLE IF NOT EXISTS sources(name TEXT PRIMARY KEY, state TEXT);`);
   publisher.init(db);
   const updateTopic = db.prepare("UPDATE reports SET topic=? WHERE id=?");
@@ -20,6 +21,8 @@ function createStore(path,feeds=deskFeeds) {
  ON CONFLICT(id) DO UPDATE SET title=excluded.title,topic=excluded.topic,published=excluded.published,changed=excluded.changed
  WHERE excluded.title<>reports.title OR excluded.published<>reports.published OR excluded.topic IS NOT reports.topic`);
   const setEvidence=db.prepare("INSERT OR REPLACE INTO evidence VALUES(?,?)");
+  const setLinks=db.prepare("INSERT OR REPLACE INTO media_links VALUES(?,?)");
+  const clearLinks=db.prepare("DELETE FROM media_links WHERE id=?");
   const save = db.prepare("INSERT OR REPLACE INTO sources VALUES(?,?)");
   const states = () =>
     Object.fromEntries(
@@ -34,6 +37,8 @@ function createStore(path,feeds=deskFeeds) {
       let changes = 0;
       for (const r of result?.rows || []){
         if(r.evidence)setEvidence.run(r.id,r.evidence);
+        if(r.candidates)setLinks.run(r.id,JSON.stringify(r.candidates));
+        else clearLinks.run(r.id);
         changes += put.run(
           r.id,
           r.title,
@@ -58,6 +63,11 @@ function createStore(path,feeds=deskFeeds) {
       };
       save.run(name, JSON.stringify(state));
       db.exec("COMMIT");
+      // Operator-facing note: this is the moment material actually enters the
+      // database and therefore the public site. Logged outside the editorial
+      // path so a logging fault cannot roll back a scan.
+      if(changes)require("./activity.cjs").activity(db).log("collected",
+        changes+(changes===1?" new report from ":" new reports from ")+name,now);
     } catch (e) {
       db.exec("ROLLBACK");
       throw e;
@@ -90,6 +100,7 @@ function createStore(path,feeds=deskFeeds) {
         }
       }),
     );
+    db.prepare("DELETE FROM media_links WHERE id NOT IN (SELECT id FROM reports WHERE published>=?)").run(Date.now()-48*60*minute);
     db.prepare("DELETE FROM reports WHERE published<?").run(
       Date.now() - 30 * 24 * 60 * minute,
     );
@@ -109,11 +120,18 @@ function createStore(path,feeds=deskFeeds) {
       })),
       reports: db
         .prepare(
-          "SELECT reports.*,kind AS evidence FROM reports LEFT JOIN evidence USING(id) WHERE published>=? ORDER BY published DESC LIMIT 3000",
+          "SELECT reports.*,kind AS evidence,links FROM reports LEFT JOIN evidence USING(id) LEFT JOIN media_links USING(id) WHERE published>=? ORDER BY published DESC LIMIT 3000",
         )
-        .all(Date.now() - 48 * 60 * minute),
+        .all(Date.now() - 48 * 60 * minute).map(({links,...r})=>links?{...r,candidates:JSON.parse(links)}:r),
     };
   }
-  return { scan, record, snapshot, publish:(rows)=>publisher.publish(db,rows||snapshot().reports), close: () => db.close() };
+  const note=()=>require("./activity.cjs").activity(db);
+  return { scan, record, snapshot, media:require("./desk.cjs").desk(db),
+    publish:(rows)=>publisher.publish(db,rows||snapshot().reports),
+    // Read by the control panel. Kept separate from snapshot() because that
+    // payload carries every stored report and is far too heavy to poll often.
+    activity:(n)=>note().recent(n), log:(kind,text)=>note().log(kind,text),
+    logOnce:(kind,text)=>note().once(kind,text),
+    close: () => db.close() };
 }
 module.exports = { createStore };

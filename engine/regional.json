@@ -14,5 +14,18 @@
   ["The New Arab","https://www.newarab.com/rss","newarab.com"],
   ["RNZ Pacific","https://www.rnz.co.nz/rss/pacific.xml","rnz.co.nz"],
   ["Bangkok Post","https://www.bangkokpost.com/rss/data/topstories.xml","bangkokpost.com"],
-  ["The Kyiv Independent","https://kyivindependent.com/news-archive/rss/","kyivindependent.com"]
+  ["The Kyiv Independent","https://kyivindependent.com/news-archive/rss/","kyivindependent.com"],
+  ["Arab News","https://www.arabnews.com/rss.xml","arabnews.com"],
+  ["Ukrainska Pravda","https://www.pravda.com.ua/eng/rss/","pravda.com.ua"],
+  ["The Diplomat","https://thediplomat.com/feed/","thediplomat.com"],
+  ["Al-Monitor","https://www.al-monitor.com/rss","al-monitor.com"],
+  ["OC Media","https://oc-media.org/feed/","oc-media.org"],
+  ["Daily Nation","https://nation.africa/kenya/rss.xml","nation.africa"],
+  ["Daily Maverick","https://www.dailymaverick.co.za/dmrss/","dailymaverick.co.za"],
+  ["Balkan Insight","https://balkaninsight.com/feed/","balkaninsight.com"],
+  ["The Haitian Times","https://haitiantimes.com/feed/","haitiantimes.com"],
+  ["The Irrawaddy","https://www.irrawaddy.com/feed","irrawaddy.com"],
+  ["InSight Crime","https://insightcrime.org/feed/","insightcrime.org"],
+  ["Colombia Reports","https://colombiareports.com/feed/","colombiareports.com"],
+  ["Mexico News Daily","https://mexiconewsdaily.com/feed/","mexiconewsdaily.com"]
 ]

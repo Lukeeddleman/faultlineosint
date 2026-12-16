@@ -5,7 +5,7 @@
     "build": "node build.cjs",
     "monitor": "node engine/server.cjs",
     "scan": "node engine/server.cjs --once",
-    "test": "node --test engine/test.cjs engine/publishing.test.cjs"
+    "test": "node --test engine/test.cjs engine/publishing.test.cjs engine/activity.test.cjs engine/approvals.test.cjs engine/classify.test.cjs engine/cluster.test.cjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

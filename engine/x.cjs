@@ -6,10 +6,16 @@ const path=require("node:path");
 const dir=path.resolve(__dirname,"../.faultline");
 const armed=path.join(dir,"live.json");
 const dailyLimit=30;
+// How far back a restart may reach. Must stay equal to the publisher's
+// maxAgeMinutes: shorter would reintroduce dead air after a restart, longer
+// would let the cutoff admit stories that dispatch then rejects as stale.
+// Declared here rather than imported because publisher.cjs requires this
+// module, and publishing.test.cjs asserts the two remain in step.
+const lookback=90*60000;
 const expected="faultlineosint";
-const redirect="https://www.faultlineosint.org/api/x-callback";
+const redirect="http://127.0.0.1:4318/callback";
 const tokenFile=path.join(dir,"x.dpapi");
-const scope="tweet.read tweet.write users.read offline.access";
+const scope="tweet.read tweet.write users.read media.write offline.access";
 
 function protect(input,decrypt=false){
   // Use the current Windows user's data protection key. No secrets on the command line.
@@ -33,7 +39,7 @@ async function exchange(fields,request=fetch){
   const t=await response.json();
   const refresh=t.refresh_token||fields.refresh_token;
   if(!refresh||!t.access_token||!(t.expires_in>0))throw Error("Missing tokens");
-  return {client_id:fields.client_id,access:t.access_token,refresh,expires:Date.now()+t.expires_in*1000};
+  return {client_id:fields.client_id,access:t.access_token,refresh,scope:t.scope,expires:Date.now()+t.expires_in*1000};
 }
 
 function client(access,request=fetch) {
@@ -53,7 +59,11 @@ function client(access,request=fetch) {
       if(account.username?.toLowerCase()!==handle)throw Error("X handle mismatch");
       return account.id;
     },
-    async post(text){return (await call("POST","tweets",{text})).id}
+    upload:(asset,signal)=>require("./media.cjs").upload(asset,access,request,signal),
+    async post(text,id){
+      if(id!==undefined && !/^\d+$/.test(id))throw Error("Invalid media ID");
+      return (await call("POST","tweets",id?{text,media:{media_ids:[id]}}:{text})).id;
+    }
   };
 }
 function mode(){
@@ -61,7 +71,25 @@ function mode(){
     if(fs.existsSync(path.join(dir,"power.off")))return null;
     const v=JSON.parse(fs.readFileSync(armed,"utf8"));
     const resumed=path.join(dir,"resumed");
-    if(fs.existsSync(resumed))v.since=Math.max(v.since,Number(fs.readFileSync(resumed,"utf8")));
+    // The resume cutoff is relaxed by one freshness window.
+    //
+    // Power on writes the current time, which previously discarded everything
+    // published before that instant — so a restart began with nothing eligible
+    // and stayed silent until the world produced a fresh story, routinely half
+    // an hour or more of dead air, and any event breaking during downtime was
+    // skipped for good.
+    //
+    // Backing it off by the dispatch window costs nothing in protection:
+    // dispatch independently requires a story to be newer than maxAgeMinutes,
+    // so anything older than this is unpublishable regardless and the cutoff
+    // was only ever redundant inside the window. What it buys is that a
+    // restart resumes from news that is still current instead of from zero.
+    // Stories already alerted keep their aliases across a restart, so nothing
+    // republishes.
+    if(fs.existsSync(resumed)){
+      const at=Number(fs.readFileSync(resumed,"utf8"));
+      if(Number.isSafeInteger(at))v.since=Math.max(v.since,at-lookback);
+    }
     if(v.format==="original-v1" && v.handle===expected && /^\d+$/.test(v.id) && Number.isSafeInteger(v.since) && Array.isArray(v.sources))return v;
   }catch{}
   return null;
@@ -69,16 +97,21 @@ function mode(){
 function pause(){fs.rmSync(armed,{force:true})}
 let session;
 async function connect(config){
-  if(session?.since!==config.since || session.expires<Date.now()+120000){
+  if(session?.since!==config.since || session.expires<Date.now()+120000 || session.version!==fs.statSync(tokenFile).mtimeMs){
     let t=load();
     if(t.expires<Date.now()+120000){
+      const old=t;
       t=await exchange({client_id:t.client_id,grant_type:"refresh_token",refresh_token:t.refresh});
+      t.scope??=old.scope;
+      t.uploadVerified=old.uploadVerified;
+      if(load().refresh!==old.refresh)throw Error("X authorization changed");
       save(t);
     }
     const api=client(t.access);
     const id=await api.verify(expected);
     if(config.id && id!==config.id)throw Error("X identity changed");
-    session={api,id,since:config.since,expires:t.expires};
+    if(!t.uploadVerified&&!t.scope?.split(" ").includes("media.write"))delete api.upload;
+    session={api,id,since:config.since,expires:t.expires,version:fs.statSync(tokenFile).mtimeMs};
   }
   return session.api;
 }
@@ -96,7 +129,7 @@ function authorize(client_id,open){
         url.pathname!=="/callback" || url.searchParams.get("state")!==state){
         res.writeHead(403);return res.end("Invalid callback");
       }
-      res.end("Return to the Fault Line window to check verification. Posting stays paused.");
+      res.end("Return to Fault Line to check verification. You can close this tab.");
       const code=url.searchParams.get("code");
       if(code)resolve({client_id,code,grant_type:"authorization_code",redirect_uri:redirect,code_verifier:verifier});
       else reject(Error("Access declined"));
@@ -108,7 +141,37 @@ function authorize(client_id,open){
     server.listen(4318,"127.0.0.1",()=>open("https://x.com/i/oauth2/authorize?"+params));
   });
 }
-module.exports={dailyLimit,mode,pause,client,connect,exchange,authorize,protect};
+async function enableMedia(open){
+  const before=mode();
+  if(!before)throw Error("Publisher offline");
+  const fields=await authorize(load().client_id,open);
+  let step="Token exchange";
+  try{
+    const t=await exchange(fields);
+    step="Account verification";
+    const id=await client(t.access).verify(expected);
+    if(id!==before.id || mode()?.id!==id)throw Error("X identity changed");
+    const granted=t.scope?.split(/[ ,]+/)||[];
+    const missing=["tweet.read","tweet.write","users.read"].filter(s=>!granted.includes(s));
+    if(missing.length)throw Error("Missing "+missing.join(", "));
+    t.scope=granted.join(" ");
+    // Validate actual upload access. This creates expiring, unattached media only.
+    step="Image upload check";
+    const bytes=execFileSync("ffmpeg",["-v","error","-f","lavfi","-i","testsrc2=size=320x180:rate=1",
+      "-frames:v","1","-c:v","png","-f","image2pipe","pipe:1"],{windowsHide:true,timeout:8000});
+    await client(t.access).upload({bytes,type:"image/png"});
+    t.uploadVerified=true;
+    step="Encrypted save";
+    save(t);
+  }catch(error){
+    const reason=/^((?:X|Media) HTTP \d+|Missing [a-z., ]+|X identity changed|X handle mismatch|fetch failed)$/i.test(error.message)?error.message:"failed";
+    throw Object.assign(Error(step+" · "+reason),{safe:true});
+  }
+}
+function mediaEnabled(){
+  try{const t=load();return t.uploadVerified||!!t.scope?.split(" ").includes("media.write")}catch{return false}
+}
+module.exports={dailyLimit,lookback,mode,pause,client,connect,exchange,authorize,protect,enableMedia,mediaEnabled};
 
 if(require.main===module){
   const {publishingFeeds:feeds}=require("./feeds.cjs");

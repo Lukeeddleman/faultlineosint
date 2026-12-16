@@ -49,19 +49,32 @@ const rules = [
   ],
   [
     "Disasters",
-    /\b(earthquake|tsunami|mine explosion|miners? trapped|helicopter crash|plane crash|dam collapse|bridge collapse)\b/i,
+    // Natural and industrial events. "landslide" and "derail" are gated: a
+    // landslide victory is an election result and derailed talks are a
+    // negotiation, and both were being classified as disasters otherwise.
+    /\b(earthquake|tsunami|mine explosion|miners? trapped|helicopter crash|plane crash|dam (?:collapse|burst)|bridge collapse|building collapse|levee breach|flood(?:s|ing|ed|waters)?(?!\s+(?:the\s+)?(?:market|markets|zone|airwaves|inbox|social))|mudslides?|landslides?(?!\s+(?:win|victory|vote|votes|election|majority))|avalanches?(?!\s+of)|wildfires?|bushfires?|forest fires?|hurricanes?|typhoons?|cyclones?|tornado(?:es)?|volcan(?:o|ic)|eruptions?|capsiz(?:e[ds]?|ing)|shipwrecks?|derailments?|derail(?:s|ed|ing)?\b(?!(?:\s+\w+){0,2}\s+(?:talks|negotiations|deal|deals|plans?|efforts?|progress|hopes?|bids?|campaigns?|process|agreement|summit|reforms?))|oil spills?|chemical (?:leaks?|spills?)|toxic (?:leaks?|spills?)|gas leaks?|hazmat|radiation leaks?)\b/i,
   ],
   [
     "Infrastructure",
-    /\b(blackouts?|power (?:grid|outages?)|internet shutdown|major outage|pipeline explosion)\b/i,
+    /\b(blackouts?|power (?:grid|outages?|cuts?)|internet shutdown|major outage|pipeline (?:explosion|rupture|burst)|grid failure|substations?|water supply (?:cut|failure)|telecom outage)\b/i,
   ],
   [
     "Conflict",
-    /\b(air ?strikes?|drone attacks?|missiles?|bombardment|shelling|invasion|cease[ -]?fire|truce|war|military offensive|troops|armed conflict|peace talks|hostages?|nuclear weapons?|blockade|militants?|clashes|fighting|strikes? on)\b/i,
+    /\b(air ?strikes?|drone (?:attacks?|strikes?)|missiles?|rockets?|mortars?|artillery|bombardment|shelling|invasion|incursions?|cease[ -]?fire|truce|war|military offensive|troops|armed conflict|peace talks|hostages?|nuclear weapons?|blockade|militants?|insurgen(?:t|ts|cy)|paramilitary|clashes|fighting|ambush(?:ed|es)?|strikes? on)\b/i,
   ],
   [
     "Violence",
-    /\b(shoot(?:ing|ings|er)|shot dead|massacre|terroris(?:m|t|ts)|bombings?|explosions?|attacks?|assassinat(?:ed|ion|e)|killed|kills|stabbing|gunmen|gunman|kidnapp(?:ed|ing))\b/i,
+    // Explosive incidents are the largest gap this rule set had: "blast",
+    // "explosive device", "IED", "car bomb" and "detonated" matched nothing, so
+    // an explosives factory blast that killed 13 — carried by six publishers —
+    // was collected and discarded. "blast" needs context because it is also the
+    // standard headline verb for criticism ("lawmakers blast colleagues"), so it
+    // counts only beside an incident word, never with a person as its object.
+    /\b(shoot(?:ing|ings|er)|shot dead|opened fire|gunfire|massacre[ds]?|terroris(?:m|t|ts)|bombings?|bombs?|explosions?|explosives?(?!\s+(?:allegations?|claims?|revelations?|testimony|evidence|report|reports?|growth|demand))|explosive devices?|improvised explosive|IEDs?|detonat(?:e|ed|ion|ing)|grenades?|car bomb|suicide bomb\w*|attacks?|assassinat(?:ed|ion|e)|killed|kills|murder(?:s|ed)?|homicides?|stabbing|gunmen|gunman|kidnapp(?:ed|ing)|mass graves?|beheaded)\b/i,
+  ],
+  [
+    "Violence",
+    /(?:\b(?:deadly|fatal|huge|massive|powerful|suicide|car|gas|bomb|factory|mine|port|explosive|twin|separate)\s+blasts?\b|\bblasts?\s+(?:at|in|outside|near|near(?:by)?|hit|hits|rip|rips|ripped|rock|rocks|rocked|kill|kills|killed|injur\w+|wound\w+|damag\w+|destroy\w+|tear|tears))/i,
   ],
   [
     "Politics",
@@ -70,7 +83,7 @@ const rules = [
 ];
 function classify(title) {
   if (
-    /\b(anniversary|years? (?:after|ago|on)|remembers|mourns|look back|in pictures|explainer|opinion|podcast|crossword|obituary|quiz|sports|premier league|football|film review|book review)\b/i.test(
+    /\b(anniversary|years? (?:after|ago|on)|remembers|mourns|look back|in pictures|explainer|opinion|editorial|commentary|analysis|podcast|crossword|obituary|quiz|sports|premier league|football|film review|book review)\b/i.test(
       title,
     )
   )
@@ -99,7 +112,13 @@ function parse(xml, feed, now = Date.now()) {
   }
   if (/<!DOCTYPE|<!ENTITY/i.test(xml) || XMLValidator.validate(xml) !== true)
     throw Error("Invalid XML");
-  const parsed = new XMLParser({ parseTagValue: false }).parse(xml);
+  const parsed = new XMLParser({ parseTagValue: false,ignoreAttributes:false,
+    attributeNamePrefix:"@_",
+    updateTag(tag,path,attrs){
+      if(!["media:content","media:thumbnail","enclosure","media:license","media:credit"].includes(tag))
+        for(const k in attrs)delete attrs[k];
+      return tag;
+    }}).parse(xml);
   let channel=parsed.rss?.channel;
   if(feed[0]==="UK FCDO" && parsed.feed?.entry){
     channel={item:[parsed.feed.entry].flat().map(e=>({title:e.title,link:e.id,
@@ -160,7 +179,33 @@ function parse(xml, feed, now = Date.now()) {
     const id = createHash("sha256").update(url.href).digest("hex");
     const summary = typeof item.description === "string"
       ? item.description.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,600) : "";
-    rows.push({ id, title, url: url.href, topic, published, source: feed[0], summary });
+    const candidates=[];
+    for(const parent of [item,...[item["media:group"]].flat().filter(Boolean)]){
+      for(const tag of ["media:content","enclosure","media:thumbnail"]){
+        for(const file of [parent[tag]].flat()){
+          const address=file?.["@_url"];
+          if(typeof address!=="string"||address.length>1600||!URL.canParse(address))continue;
+          const u=new URL(address);
+          if(u.protocol!=="https:"||u.username||u.password||u.port||!/[a-z]\.[a-z]{2,}$/i.test(u.hostname)||
+             u.hostname.endsWith(".local")||candidates.some(c=>c.url===u.href)||candidates.length>=4)continue;
+          const kind=file["@_medium"]||file["@_type"]||"";
+          if(/^audio/i.test(kind))continue;
+          const video=/^video/i.test(kind)||/\.mp4$/i.test(u.pathname);
+          if(tag==="enclosure"&&!video&&!/^image/i.test(kind)&&!/\.(jpe?g|png|webp)$/i.test(u.pathname))continue;
+          const candidate={type:video?"Video":tag==="media:thumbnail"?"Thumbnail":"Photo",url:u.href};
+          // Never inherit a story or channel license for a particular file.
+          const license=file["media:license"]?.["@_href"];
+          const credit=file["media:credit"],caption=file["media:description"];
+          if(tag==="media:content"&&typeof license==="string"&&typeof caption==="string"&&
+             file["@_expression"]==="full"){
+            candidate.rights={license,credit:credit?.["#text"]||credit,caption:caption.slice(0,450),
+              created:file["@_created"]||file["media:date"],mime:file["@_type"]};
+          }
+          candidates.push(candidate);
+        }
+      }
+    }
+    rows.push({ id, title, url: url.href, topic, published, source: feed[0], summary,...(candidates.length?{candidates}:{}) });
   }
   return {
     rows,

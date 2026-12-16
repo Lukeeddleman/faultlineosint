@@ -46,6 +46,16 @@ def monitor():
         raise RuntimeError("Port 4317 belongs to another app.")
     return data
 
+def activity_feed():
+    """Recent operator-facing events. Small enough to poll; never fatal."""
+    try:
+        data = rpc(MONITOR + "/activity", timeout=4)
+    except Exception:
+        return []
+    if not isinstance(data, dict) or not isinstance(data.get("events"), list):
+        return []
+    return data["events"]
+
 def models():
     data = rpc(AI + "/ps")
     if data is None:
@@ -135,7 +145,7 @@ class Panel:
         root.resizable(False,False)
         if ICON.exists():
             root.iconbitmap(str(ICON))
-        self.body = tk.Frame(root,bg=BG,width=472,height=516)
+        self.body = tk.Frame(root,bg=BG,width=472,height=790)
         self.body.pack()
         def label(x,y,text,size=14,fg=WHITE,bg=BG,bold=False,**kw):
             obj = tk.Label(self.body,text=text,font=("Segoe UI", -size, "bold" if bold else "normal"),
@@ -176,6 +186,29 @@ class Panel:
         self.open.config(state="disabled")
         self.extra=button(242,384,206,38,"Add desktop shortcut",self.secondary)
         self.note=label(26,439,"Closing this window leaves Fault Line as it is.",13,MUTE,wraplength=420)
+
+        # Activity feed. Read-only: the panel never edits it, and the engine is
+        # the only writer, so a stale or empty list is shown as-is rather than
+        # treated as a fault.
+        label(26,478,"RECENT ACTIVITY",12,MUTE,bold=True)
+        self.feed_note=label(0,0,"",12,MUTE)
+        self.feed_note.place(x=446,y=480,anchor="ne")
+        frame=tk.Frame(self.body,bg=TILE)
+        frame.place(x=24,y=503,width=424,height=262)
+        self.feed=tk.Text(frame,bg=TILE,fg=WHITE,bd=0,highlightthickness=0,
+                          font=("Segoe UI",-12),wrap="word",padx=12,pady=10,
+                          state="disabled",cursor="arrow",spacing1=1,spacing3=3,
+                          selectbackground="#384353",inactiveselectbackground="#384353")
+        bar=tk.Scrollbar(frame,command=self.feed.yview,troughcolor=TILE,bg="#384353",
+                         bd=0,highlightthickness=0,relief="flat",width=10)
+        self.feed.config(yscrollcommand=bar.set)
+        bar.pack(side="right",fill="y",pady=6)
+        self.feed.pack(side="left",fill="both",expand=True)
+        for tag,colour in (("posted",GREEN),("waiting",AMBER),("lapsed",AMBER),
+                           ("fault",RED),("decision",WHITE),("collected",MUTE),
+                           ("site",MUTE),("time",MUTE)):
+            self.feed.tag_configure(tag,foreground=colour)
+        self.feed_shown=None
         self.refresh()
         self.pump()
         root.protocol("WM_DELETE_WINDOW",self.close)
@@ -201,7 +234,7 @@ class Panel:
                 self.root.after_cancel(self.timer)
                 self.timer=None
             self.reading=True
-            self.job(lambda:(monitor(),models()),"read")
+            self.job(lambda:(monitor(),models(),activity_feed()),"read")
 
     def action(self,fn,title,success):
         self.busy=True
@@ -226,7 +259,31 @@ class Panel:
         else:
             self.action(shortcut,"Creating shortcut…","Fault Line shortcut added to your desktop.")
 
-    def display(self,data,models_now):
+    def render_feed(self,events,running):
+        """Redraw only when the content changed, so the view does not jump
+        while reading it every four seconds."""
+        signature=[(e.get("at"),e.get("text")) for e in events]
+        if signature==self.feed_shown:
+            return
+        self.feed_shown=signature
+        position=self.feed.yview()[0]
+        self.feed.config(state="normal")
+        self.feed.delete("1.0","end")
+        if not events:
+            self.feed.insert("end","Waiting for activity. Collection runs about once a minute.\n"
+                             if running else "Powered off. Activity resumes when you power on.\n",("collected",))
+        for e in events:
+            at=e.get("at")
+            stamp=time.strftime("%H:%M",time.localtime(at/1000)) if isinstance(at,(int,float)) else "--:--"
+            kind=e.get("kind") if e.get("kind") in ("posted","waiting","lapsed","fault","decision","collected","site") else "collected"
+            self.feed.insert("end",stamp+"  ",("time",))
+            self.feed.insert("end",str(e.get("text",""))+"\n",(kind,))
+        self.feed.config(state="disabled")
+        self.feed.yview_moveto(position)
+        self.feed_note.config(text=(f"{len(events)} events" if events else ""))
+
+    def display(self,data,models_now,events=()):
+        self.render_feed(list(events),data is not None)
         self.up=data is not None
         self.repair=self.up and models_now is None
         model=(models_now or {}).get(MODEL)

@@ -63,17 +63,24 @@ async function poll() {
 }
 // Refresh the public cache independently. Never send the private database.
 async function refreshSite(){
+  // Only state changes are logged: this runs every five minutes and an
+  // identical line each time would bury the events worth reading.
   try{
     const response=await fetch("https://www.faultlineosint.org/api/reports",
       {redirect:"error",signal:AbortSignal.timeout(25000)});
     if(!response.ok || !(await response.json()).healthy) throw Error("No healthy sources");
-  }catch{console.error("Website refresh unavailable")}
+    store.logOnce("site","Website updated — faultlineosint.org is serving current reports");
+  }catch{
+    store.logOnce("site","Website refresh unavailable — the public site may be showing older reports");
+    console.error("Website refresh unavailable");
+  }
   setTimeout(refreshSite,300000);
 }
 if(worker) {
   refreshSite();
   regional.poll();
 }
+const mediaRoutes=once||worker?null:require("./desk.cjs").routes(store.media,dashboard);
 if (once || worker) poll();
 else
   http
@@ -81,17 +88,25 @@ else
       res.setHeader("Cache-Control", "no-store");
       res.setHeader(
         "Content-Security-Policy",
-        "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
       );
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("Referrer-Policy", "no-referrer");
+      if ([host+":"+port,"localhost:"+port].includes(req.headers.host)&&req.method==="POST"&&req.url.startsWith("/media/")){
+        return mediaRoutes.post(req,res).catch(()=>{res.destroy()});
+      }
       if (![host + ":" + port,"localhost:"+port].includes(req.headers.host) || req.method !== "GET") {
         res.writeHead(403);
         return res.end();
       }
       if (req.url === "/data") {
         res.setHeader("Content-Type", "application/json");
-        return res.end(JSON.stringify(dashboard()));
+        return res.end(JSON.stringify(mediaRoutes.snapshot()));
+      }
+      // Small, pollable feed for the control panel's activity list.
+      if (req.url === "/activity") {
+        res.setHeader("Content-Type", "application/json");
+        return res.end(JSON.stringify({events:store.activity(40)}));
       }
       const file = { "/": "review.html", "/review.js": "review.js" }[req.url];
       if (typeof file !== "string") {

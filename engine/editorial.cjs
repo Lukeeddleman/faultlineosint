@@ -1,6 +1,7 @@
 const {createHash}=require("node:crypto");
 const {publishingFeeds}=require("./feeds.cjs");
 const {sourceName}=require("../coverage.js");
+const {publisherOf}=require("./cluster.cjs");
 const hazards=[
   ["Earthquake",/\bearthquake\b/i],["Mine explosion",/\bmine explosion\b/i],
   ["Helicopter crash",/\bhelicopter crash\b/i],["Plane crash",/\bplane crash\b/i],
@@ -20,15 +21,33 @@ function reviewed(a){
   return a.source==="USGS" && a.evidence==="usgs-reviewed" &&
     /^Magnitude [0-9.]+ earthquake\. Location: /.test(a.title);
 }
+// Publishers in the group that independently carry the same account.
+//
+// The group arriving here is a clustered event, so sameness of incident is
+// already established and no longer has to be re-derived from matching country
+// and hazard label. Those two tests were proxies for "same event" and they
+// failed constantly: country is derived per article and is frequently absent,
+// and outlets label the same incident differently, so every alert fell through
+// to Unconfirmed. Every test that guards honesty is kept — identical wire copy
+// is not a second witness, and outlets disagreeing on a toll do not corroborate
+// that toll.
+function corroborating(a,coverage){
+  const count=deaths(a.title);
+  const mine=publisherOf(a.source);
+  const others=new Set();
+  for(const b of coverage){
+    const who=publisherOf(b.source);
+    if(!who || who===mine)continue;
+    if(a.title.toLowerCase()===b.title.toLowerCase())continue;
+    if(count!==null && deaths(b.title)!==count)continue;
+    others.add(who);
+  }
+  return others;
+}
 function status(a,coverage){
   if(reviewed(a))return "Confirmed";
   // Developing describes coverage of the incident, never confirmation of a toll.
-  const count=deaths(a.title);
-  const other=coverage.some(b=>a.country && a.country===b.country &&
-    sourceName(a.source)!==sourceName(b.source) && label(a)===label(b) &&
-    a.title.toLowerCase()!==b.title.toLowerCase() &&
-    (count===null || deaths(b.title)===count));
-  return other?"Developing":"Unconfirmed";
+  return corroborating(a,coverage).size?"Developing":"Unconfirmed";
 }
 function compose(a,coverage,key,update,links){
   const feed=publishingFeeds.find(f=>f[0]===a.source);
@@ -47,17 +66,48 @@ function compose(a,coverage,key,update,links){
     if(quake[4])headline+=" R"+quake[4].slice(1)+".";
   }
   if(a.brief)headline=a.brief;
-  const text=(update?"UPDATE · ":"")+header+"\n\n"+headline+"\n\nSource: "+sourceName(a.source)+
-    "\nStatus: "+status(a,coverage)+" · "+reference(key);
-  const weight=Array.from(text).reduce((n,c)=>n+(c.codePointAt(0)>0x10ff?2:1),0);
-  if(weight+(links?24:0)>280)return;
-  return text+(links?"\n"+url.href:"");
+  const state=status(a,coverage);
+  const build=tally=>(update?"UPDATE · ":"")+header+"\n\n"+headline+"\n\nSource: "+sourceName(a.source)+
+    (a.credit?"\nMedia: "+a.credit:"")+"\nStatus: "+state+tally+" · "+reference(key);
+  const footer="\n\nMore in bio.";
+  const weigh=text=>Array.from(text).reduce((n,c)=>n+(c.codePointAt(0)>0x10ff?2:1),0)+
+    footer.length+(links?24:0);
+  // How many independent desks carry the account, which is the one piece of
+  // provenance a reader cannot otherwise check. It is dropped rather than
+  // allowed to push a post over the limit: an alert that fits without the
+  // tally is worth more than a tally that costs the alert. A single desk adds
+  // nothing to "Unconfirmed", so it is only stated from two upward.
+  const count=state==="Confirmed"?0:corroborating(a,coverage).size+1;
+  const text=count>1&&weigh(build(" · "+count+" sources"))<=280?build(" · "+count+" sources"):build("");
+  if(weigh(text)>280)return;
+  return text+(links?"\n"+url.href:"")+footer;
 }
+// A significant update to an alert already sent.
+//
+// The threshold is unchanged: a reported toll up by at least five AND by half.
+// What changed is who may report it. This previously required the SAME outlet
+// revising the SAME article, so an update could only come from a newsroom
+// editing its own headline — which is why no UPDATE had ever been published.
+// The candidate now only has to belong to the event's cluster, which the
+// caller passes as that event's coverage, so a rise first reported elsewhere
+// can follow the original under its reference.
+//
+// The toll rule carries more weight under this change, and holds up: it is a
+// rise of half again, not a few casualties, so two outlets merely disagreeing
+// over a count cannot present as a development.
 function significant(previous,a){
   const before=previous.deaths,after=deaths(a.title);
   if(before===null||after===null||after-before<Math.max(5,Math.ceil(before*.5)))return false;
-  return a.source===previous.source && a.slug===previous.article &&
-    label(a)===previous.kind && (a.country||"")===previous.country &&
-    !/\b(another (?:earthquake|crash|explosion)|separate|second|earlier|previous|aftershock)\b/i.test(a.title);
+  // Country is evidence, not identity: it is absent on many reports and
+  // outlets disagree on it, so only a genuine contradiction disqualifies.
+  const where=a.country||"";
+  if(where && previous.country && where!==previous.country)return false;
+  // "another" no longer has to sit directly against the hazard noun: "Another
+  // China earthquake kills 100" announces a second incident just as plainly as
+  // "another earthquake" does, and reporting it as a rising toll on the first
+  // would misstate both. Broadening only ever withholds an update, which is
+  // the safe direction, and it matters more now that any outlet may file one.
+  return label(a)===previous.kind &&
+    !/\b(another|separate|second|earlier|previous|aftershock)\b/i.test(a.title);
 }
 module.exports={compose,significant,reference,label,deaths,reviewed,status};
