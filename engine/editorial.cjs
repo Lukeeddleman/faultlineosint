@@ -3,12 +3,16 @@ const {publishingFeeds}=require("./feeds.cjs");
 const {sourceName}=require("../coverage.js");
 const {publisherOf}=require("./cluster.cjs");
 const hazards=[
-  ["Earthquake",/\bearthquake\b/i],["Mine explosion",/\bmine explosion\b/i],
+  ["Earthquake",/\bearthquake\b/i],
   ["Helicopter crash",/\bhelicopter crash\b/i],["Plane crash",/\bplane crash\b/i],
   ["Explosion",/\bexplosion\b/i],["Mass shooting",/\bmass shooting\b/i],["Ceasefire",/\bcease[ -]?fire\b/i],
   ["Tsunami",/\btsunami\b/i],["Coup",/\bcoup\b/i],["Data breach",/\bdata breach\b/i]
 ];
-function label(a){return hazards.find(([,pattern])=>pattern.test(a.title))?.[0]||a.topic}
+const parent={"Earthquake":"Disasters","Tsunami":"Disasters","Helicopter crash":"Disasters","Plane crash":"Disasters",
+  "Ceasefire":"Conflict","Coup":"Politics","Data breach":"Cyber","Mass shooting":"Violence","Explosion":"Violence"};
+function label(a){
+  return hazards.find(([name,pattern])=>parent[name]===a.topic&&pattern.test(a.title))?.[0]||a.topic;
+}
 function reference(key){return "FL-"+createHash("sha256").update(key).digest("hex").slice(0,6).toUpperCase()}
 function deaths(title){
   if(/\b(?:feared|estimated|could|may|missing|denies|injured or|up to|wounded or|more than|over|at most|nearly)\b/i.test(title))return null;

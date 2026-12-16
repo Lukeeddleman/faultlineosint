@@ -81,14 +81,15 @@ const rules = [
     /\b(coup|martial law|impeach\w*|resigns?|resignation|no.confidence|state of emergency|sanctions|elections?|coalition collapses|government shutdown|political crisis|constitutional crisis|ousted|overthrown|snap vote|corruption scandal)\b/i,
   ],
 ];
-function classify(title) {
+const {contextualTopic}=require("../topics.js");
+function classify(title,source) {
   if (
     /\b(anniversary|years? (?:after|ago|on)|remembers|mourns|look back|in pictures|explainer|opinion|editorial|commentary|analysis|podcast|crossword|obituary|quiz|sports|premier league|football|film review|book review)\b/i.test(
       title,
     )
   )
     return null;
-  return rules.find(([, re]) => re.test(title))?.[0] || null;
+  return contextualTopic(title,source)||rules.find(([, re]) => re.test(title))?.[0] || null;
 }
 function parse(xml, feed, now = Date.now()) {
   if(feed[0]==="USGS"){
@@ -175,7 +176,7 @@ function parse(xml, feed, now = Date.now()) {
     for (const key of [...url.searchParams.keys()])
       if (/^(utm_|at_|CMP$|outputType$)/i.test(key))
         url.searchParams.delete(key);
-    const topic = feed[0]==="GDACS"?"Disasters":feed[0]==="CISA"?"Cyber":classify(title);
+    const topic = feed[0]==="GDACS"?"Disasters":feed[0]==="CISA"?"Cyber":classify(title,feed[0]);
     const id = createHash("sha256").update(url.href).digest("hex");
     const summary = typeof item.description === "string"
       ? item.description.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,600) : "";

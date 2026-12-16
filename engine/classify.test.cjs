@@ -111,3 +111,27 @@ test("the original categories still classify as they did",()=>{
   assert.equal(classify("Prime minister resigns amid political crisis"),"Politics");
   assert.equal(classify("Premier League results and reaction"),null);
 });
+
+test("category regression cases from published alerts",()=>{
+  const examples={
+    Conflict:["Russian Shahed drones attack Kharkiv: upper floors of apartment building collapse",
+      "Russian Attack on Zaporizhzhia Kills 1, Injures 8",
+      "Komyshuvakha, where Russian strike killed 72, among 11 settlements under new mandatory evacuation order",
+      "Israel strikes Lebanon in first attack under new Eisenkot government",
+      "Israeli strike kills two including child in Gaza"],
+    Violence:["Two people dead after hostage standoff and police shooting in San Francisco"],
+    Cyber:["Max-Severity SAP NetWeaver Vulnerability Exploited in Attacks",
+      "Supply Chain Attack on Engine Manufacturer Impacts Hundreds of Organizations"],
+    "Industrial Accidents":["India coal mine blast death toll rises to 18, worst possible in two decades"],
+    "Public Health":["Anthrax-infected hippo meat kills 5 people, sends 23 others to hospital in Kenya"],
+    "Civil unrest":["Apartment evictions spark violent clashes in Berlin"]
+  };
+  for(const [topic,titles] of Object.entries(examples)){
+    for(const title of titles)assert.equal(classify(title),topic,title);
+  }
+  assert.equal(classify("Drone strike causes factory explosion"),"Conflict");
+  assert.equal(classify("Cyberattack causes power outage at chemical plant"),"Cyber");
+  assert.equal(classify("Earthquake causes factory collapse"),"Disasters");
+  assert.equal(classify("New attacks target customers","SecurityWeek"),"Cyber");
+  assert.equal(classify("New attacks target customers","BBC World"),"Violence");
+});

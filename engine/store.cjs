@@ -11,10 +11,14 @@ function createStore(path,feeds=deskFeeds) {
  CREATE TABLE IF NOT EXISTS media_links(id TEXT PRIMARY KEY, links TEXT);
  CREATE TABLE IF NOT EXISTS sources(name TEXT PRIMARY KEY, state TEXT);`);
   publisher.init(db);
+  // Keep newly discovered historical matches visible without queuing them on restart.
+  db.exec("CREATE TABLE IF NOT EXISTS recategorized(id TEXT PRIMARY KEY,title TEXT,published INTEGER)");
+  const history=db.prepare("INSERT OR REPLACE INTO recategorized VALUES(?,?,?)");
   const updateTopic = db.prepare("UPDATE reports SET topic=? WHERE id=?");
-  for (const r of db.prepare("SELECT id,title,topic,source FROM reports").all()) {
+  for (const r of db.prepare("SELECT id,title,topic,source,published FROM reports").all()) {
     if(["USGS","GDACS","CISA"].includes(r.source))continue;
-    const topic = classify(r.title);
+    const topic = classify(r.title,r.source);
+    if(topic&&!r.topic)history.run(r.id,r.title,r.published);
     if (topic !== r.topic) updateTopic.run(topic, r.id);
   }
   const put = db.prepare(`INSERT INTO reports VALUES(?,?,?,?,?,?,?,?)
@@ -100,6 +104,7 @@ function createStore(path,feeds=deskFeeds) {
         }
       }),
     );
+    db.prepare("DELETE FROM recategorized WHERE published<?").run(Date.now()-48*60*minute);
     db.prepare("DELETE FROM media_links WHERE id NOT IN (SELECT id FROM reports WHERE published>=?)").run(Date.now()-48*60*minute);
     db.prepare("DELETE FROM reports WHERE published<?").run(
       Date.now() - 30 * 24 * 60 * minute,
@@ -120,7 +125,7 @@ function createStore(path,feeds=deskFeeds) {
       })),
       reports: db
         .prepare(
-          "SELECT reports.*,kind AS evidence,links FROM reports LEFT JOIN evidence USING(id) LEFT JOIN media_links USING(id) WHERE published>=? ORDER BY published DESC LIMIT 3000",
+          "SELECT reports.*,kind AS evidence,links,EXISTS(SELECT 1 FROM recategorized h WHERE h.id=reports.id AND h.title=reports.title AND h.published=reports.published) AS historyOnly FROM reports LEFT JOIN evidence USING(id) LEFT JOIN media_links USING(id) WHERE published>=? ORDER BY published DESC LIMIT 3000",
         )
         .all(Date.now() - 48 * 60 * minute).map(({links,...r})=>links?{...r,candidates:JSON.parse(links)}:r),
     };

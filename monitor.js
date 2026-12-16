@@ -549,7 +549,8 @@ function mergeReports(batch){
     !Number.isFinite(r.publishedAt) || r.publishedAt>Date.now()+60000 ||
     !/^https:\/\//i.test(r.url) || !URL.canParse(r.url) ||
     (r.precision && (!Number.isFinite(r.lat)||!Number.isFinite(r.lon)))) continue;
-  byId.set(r.slug,r);
+  const corrected=["GDACS","USGS","CISA"].includes(r.source)?null:contextualTopic(r.title,r.source);
+  byId.set(r.slug,corrected?{...r,topic:corrected}:r);
  }
  articles=[...byId.values()].filter(r=>r.publishedAt>=Date.now()-45*86400000)
   .sort((a,b)=>b.publishedAt-a.publishedAt).slice(0,3000)

@@ -158,7 +158,7 @@ test("the live publisher is never given the real phone by a test driver",async t
   const sent=[];
   const driver={config:{since:now-60*minute,sources:[feeds[0][0]],format:"original-v1"},
     mode(){return this.config},pause(){this.config=null},
-    assess:async()=>({impact:"major",reach:"national",timing:"breaking",reason:"National incident"}),
+    assess:async a=>({topic:a.topic,impact:"major",reach:"national",timing:"breaking",reason:"National incident"}),
     generate:async(_,line)=>line?true:"A major earthquake struck China.",
     async connect(){return {post:async text=>{sent.push(text);return "1"},upload:async()=>"9"}}};
   await publish(db,[{...story(),published:now-minute}],driver,now);
@@ -171,7 +171,7 @@ function dispatchFixture(t){
   bot.settle=async(id,text)=>settled.push(text);
   const config={since:now-100*minute,sources:[feeds[0][0]],format:"original-v1"};
   const driver={bot,mode:()=>config,pause(){throw Error("unexpected pause")},
-    assess:async()=>({impact:"major",reach:"national",timing:"breaking",reason:"National incident"}),
+    assess:async a=>({topic:a.topic,impact:"major",reach:"national",timing:"breaking",reason:"National incident"}),
     generate:async(title,line)=>line?true:title.includes("Berlin")?
       "Housing cuts brought thousands of protesters to Berlin.":"Dozens died when a major earthquake struck China.",
     connect:async()=>({upload:async a=>{uploads.push(a);return "9"},

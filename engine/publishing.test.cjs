@@ -141,7 +141,7 @@ test("score 60 and 90 minutes are inclusive for live dispatch",async t=>{
   const {db,driver,sent}=setup(t);
   driver.config.format="original-v1";
   driver.config.since=now-120*60000;
-  driver.assess=async()=>({impact:"regional",reach:"regional",timing:"breaking",reason:"Regional disruption"});
+  driver.assess=async a=>({topic:a.topic,impact:"regional",reach:"regional",timing:"breaking",reason:"Regional disruption"});
   driver.generate=async(_,line)=>line?true:"A suspected cyberattack disrupted rail service across France.";
   const row={...article(82,"French trains halted by suspected cyberattack"),topic:"Cyber",published:now-90*60000};
   await publish(db,[{...row,published:row.published-1}],driver,now);
@@ -173,7 +173,7 @@ test("live ranking promotes exceptional events, caches decisions and respects co
   driver.assess=async a=>{
     calls++;
     const impact=["major","exceptional","local"][rows.findIndex(r=>r.title===a.title)];
-    return {impact,reach:"international",timing:"breaking",reason:"Test assessment"};
+    return {topic:a.topic,impact,reach:"international",timing:"breaking",reason:"Test assessment"};
   };
   driver.generate=async(title,line)=>line?true:title.includes("accord")?"A peace agreement was signed by both countries.":"Dozens died when a quake struck Peru.";
   await publish(db,rows,driver,now);
@@ -208,7 +208,7 @@ function setup(t){
   init(db);t.after(()=>db.close());
   const sent=[];
   const driver={config:{since:now-60000,sources:["BBC World"]},
-    assess:async()=>({impact:"major",reach:"national",timing:"breaking",reason:"National incident"}),
+    assess:async a=>({topic:a.topic,impact:"major",reach:"national",timing:"breaking",reason:"National incident"}),
     mode(){return this.config},pause(){this.config=null},
     async connect(){return {post:async text=>{sent.push(text);return "123"}}}};
   return {db,sent,driver};
@@ -558,3 +558,41 @@ for(const reason of ["copied","changed amount","lost qualifier","failed review",
     assert.equal(recent(db)[0].status,["offline","pause"].includes(reason)?"queued":"held");
   });
 }
+
+test("Qwen overrides a stale topic, persists the final label and never resends a relabeled article",async t=>{
+  const {db,driver,sent}=setup(t);
+  driver.config.format="original-v1";
+  const row={...article(92,"Explosion after drone strike damages a factory in Kyiv"),topic:"Violence"};
+  driver.assess=async()=>({topic:"Conflict",impact:"major",reach:"national",timing:"breaking",reason:"Strike"});
+  driver.generate=async(_,line)=>line?{pass:true,topic:"Conflict"}:"A drone strike caused an explosion at a Kyiv factory.";
+  await publish(db,[row],driver,now);
+  assert.match(sent[0],/CONFLICT\n/);
+  assert.equal(db.prepare("SELECT kind FROM drafts").get().kind,"Conflict");
+  init(db);
+  await publish(db,[{...row,topic:"Conflict"}],driver,now+180000);
+  assert.equal(sent.length,1);
+});
+
+test("category disagreement holds the rewritten alert and never calls X",async t=>{
+  const {db,driver,sent}=setup(t);
+  driver.config.format="original-v1";
+  driver.generate=async(_,line)=>line?{pass:true,topic:"Violence"}:"Dozens died when a quake struck China.";
+  await publish(db,[article()],driver,now);
+  assert.equal(sent.length,0);
+  assert.equal(recent(db)[0].status,"held");
+});
+
+test("legacy rating schema migrates without modifying history",t=>{
+  const db=new DatabaseSync(":memory:");t.after(()=>db.close());
+  db.exec("CREATE TABLE ratings(slug TEXT PRIMARY KEY,score INTEGER,reason TEXT);INSERT INTO ratings VALUES('old',84,'old rating')");
+  init(db);init(db);
+  assert.equal(db.prepare("SELECT score FROM ratings WHERE topic IS NULL").get().score,84);
+  for(const topic of ["Invalid",undefined])assert.throws(()=>require("./score.cjs").grade({topic,impact:"major",reach:"national",timing:"breaking",reason:"Test"}));
+});
+
+test("newly matched historical articles never create a dispatch",async t=>{
+  const {db,driver,sent}=setup(t);
+  await publish(db,[{...article(),historyOnly:1}],driver,now);
+  assert.equal(sent.length,0);
+  assert.equal(recent(db).length,0);
+});

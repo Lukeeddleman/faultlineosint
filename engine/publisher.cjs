@@ -18,6 +18,8 @@ function format(article,links=false,coverage=[article],key=article.slug||article
 function init(db){
   db.exec("CREATE TABLE IF NOT EXISTS media_log(slug TEXT PRIMARY KEY,hash TEXT,description TEXT)");
   db.exec("CREATE TABLE IF NOT EXISTS ratings(slug TEXT PRIMARY KEY, score INTEGER, reason TEXT)");
+  if(!db.prepare("PRAGMA table_info(ratings)").all().some(c=>c.name==="topic"))
+    db.exec("ALTER TABLE ratings ADD COLUMN topic TEXT");
   db.exec("CREATE TABLE IF NOT EXISTS drafts(slug TEXT PRIMARY KEY, root TEXT, article TEXT, source TEXT, kind TEXT, country TEXT, deaths INTEGER, headline TEXT, url TEXT, published INTEGER);"+
     "CREATE TABLE IF NOT EXISTS outbox(slug TEXT PRIMARY KEY, created INTEGER, status TEXT, text TEXT, attempted INTEGER, xid TEXT);"+
     "CREATE TABLE IF NOT EXISTS aliases(slug TEXT PRIMARY KEY, event TEXT)");
@@ -57,7 +59,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
       const draft=(r,key=r.slug,update=false)=>format(r,config?.links===true,context,key,update,ranked);
       const known=[...new Set(coverage.map(r=>lookup.get(r.slug)?.event).filter(Boolean))];
       const previous=known[0];
-      const candidate=coverage.find(r=>r.publishedAt<=now && r.publishedAt>=now-(config?maxAge:day)
+      const candidate=coverage.find(r=>!index.get(r.slug)?.historyOnly && r.publishedAt<=now && r.publishedAt>=now-(config?maxAge:day)
         && (!config || (r.publishedAt>config.since && config.sources.includes(r.source))) && draft(r));
       if(!previous && !candidate)continue;
       const event=previous||candidate.slug;
@@ -74,7 +76,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
       if(!config || known.length>1)continue;
       const last=db.prepare("SELECT d.*,o.attempted FROM drafts d JOIN outbox o USING(slug) WHERE root=? AND status='sent' ORDER BY attempted DESC LIMIT 1").get(event);
       if(last && last.attempted>=config.since){
-        const change=coverage.find(r=>allowed(r) && significant(last,r));
+        const change=coverage.find(r=>!index.get(r.slug)?.historyOnly && allowed(r) && significant(last,r));
         if(change){
           const slug=event+"-update-"+deaths(change.title);
           const at=index.get(change.slug).changed || change.publishedAt;
@@ -119,8 +121,8 @@ async function publish(db,rows,driver=x,now=Date.now()){
     if(db.prepare("SELECT 1 FROM media_holds WHERE decision IS NULL").get()){
       try{await gate.poll(now)}catch{console.error("Photo replies unavailable. Retrying next scan.")}
     }
-    const pending=db.prepare("SELECT o.slug FROM outbox o LEFT JOIN ratings USING(slug) WHERE status='queued' AND score IS NULL ORDER BY created,o.rowid").all();
-    const save=db.prepare("INSERT OR IGNORE INTO ratings VALUES(?,?,?)");
+    const pending=db.prepare("SELECT o.slug FROM outbox o LEFT JOIN ratings USING(slug) WHERE status='queued' AND (score IS NULL OR ratings.topic IS NULL) ORDER BY created,o.rowid").all();
+    const save=db.prepare("INSERT INTO ratings(slug,score,reason,topic) VALUES(?,?,?,?) ON CONFLICT(slug) DO UPDATE SET score=excluded.score,reason=excluded.reason,topic=excluded.topic");
     const skip=db.prepare("UPDATE outbox SET status='below threshold' WHERE slug=? AND status='queued'");
     const start=Date.now();
     for(const {slug} of pending){
@@ -129,7 +131,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
       if(!item)continue;
       try{
         const rating=scoring.grade(await (driver.assess||scoring.assess)(item.r));
-        save.run(slug,rating.score,rating.reason);
+        save.run(slug,rating.score,rating.reason,rating.topic);
         if(rating.score<scoring.threshold)skip.run(slug);
       }catch{
         console.error("Local scoring unavailable. Unrated stories remain private.");
@@ -139,7 +141,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
     }
     if(driver.mode()?.since!==config.since)return;
   }
-  const candidates=ranked?db.prepare("SELECT o.* FROM outbox o JOIN ratings USING(slug) WHERE status='queued' AND score>=? ORDER BY score DESC,created,o.rowid").all(scoring.threshold):
+  const candidates=ranked?db.prepare("SELECT o.*,ratings.topic FROM outbox o JOIN ratings USING(slug) WHERE status='queued' AND score>=? AND ratings.topic IS NOT NULL ORDER BY score DESC,created,o.rowid").all(scoring.threshold):
     db.prepare("SELECT * FROM outbox WHERE status='queued' ORDER BY created,rowid LIMIT 1").all();
   if(!candidates.length)return;
   if(db.prepare("SELECT 1 FROM outbox WHERE attempted>?").get(now-2*minute) ||
@@ -150,6 +152,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
     if(driver.mode()?.since!==config.since)return;
     input=inputs.get(candidate.slug);
     if(!input)continue;
+    if(ranked)input={...input,r:{...input.r,topic:candidate.topic}};
     const {r,context,event,update}=input;
     if(ranked){
       const hold=gate.pending(r);
@@ -220,6 +223,7 @@ async function publish(db,rows,driver=x,now=Date.now()){
     "AND (SELECT count(*) FROM outbox WHERE attempted>?)<?").run(next.text,now,next.slug,now-2*minute,now-day,x.dailyLimit);
   if(!claimed.changes)return;
   try{
+    db.prepare("UPDATE drafts SET kind=? WHERE slug=?").run(label(input.r),next.slug);
     if(description){
       const storage=require("./desk.cjs").desk(db);
       storage.record(next.slug,mediaHash??null,description,proof);

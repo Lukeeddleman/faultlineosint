@@ -1,6 +1,7 @@
 const colors = {
  Conflict:"#ff5854", "Civil unrest":"#f8ad50", Politics:"#8bb6ff", Cyber:"#c39aff",
- Infrastructure:"#59c9bf", Disasters:"#e6d06e", Violence:"#ef91ae", Intelligence:"#9cd987"
+ Infrastructure:"#59c9bf", Disasters:"#e6d06e", Violence:"#ef91ae", Intelligence:"#9cd987",
+ "Public Health":"#64d4ef", "Industrial Accidents":"#e69255"
 };
 function topicPicker(onChange,inline) {
  const trigger=document.getElementById("topic");
@@ -66,3 +67,22 @@ function topicPicker(onChange,inline) {
  sync();
  return {toggle,reset,matches:name=>!selected.size||selected.has(name),selected};
 }
+
+// Shared by the feed parser, local reclassification and cached browser reports.
+// Prefer an explicit cause to a consequence such as a collapse or deaths.
+function contextualTopic(title,source=""){
+ const cyberDesk=["The Hacker News","BleepingComputer","SecurityWeek"].includes(source);
+ if(/\b(?:cyber[ -]?(?:attack|incident|espionage|intrusion|crime)s?|ransomware|malware|phishing|DDoS|hackers?|hacked|data breach(?:es)?|zero[ -]days?|CVE-\d{4}-\d+|remote code execution|supply[ -]chain attacks?|software vulnerabilities|(?:vulnerabilit(?:y|ies)|flaws?) .{0,40}exploit\w*|exploit\w* .{0,55}(?:vulnerabilit(?:y|ies)|flaws?))\b/i.test(title)||
+   (cyberDesk&&/\b(?:attacks?|intrusions?|exploits?|breaches|backdoors?|botnets?)\b/i.test(title)))return "Cyber";
+ if(/\b(?:air[ -]?strikes?|drone(?:s)? (?:attack|strike|hit|target|bomb)s?|missile (?:attack|strike)s?|artillery fire|shelling|bombardment|(?:russian|ukrainian|israeli|iranian|military) (?:drone |air )?(?:attack|strike|raid)s?|(?:israel|russia|ukraine|iran) (?:strikes|bombs|shells|attacks)|(?:strike|strikes) .{0,55}\b(?:Gaza|Kharkiv|Kyiv|Zaporizhzhia)|security forces .{0,40}(?:militants|terrorists|insurgents)|peacekeepers? .{0,55}buffer zone)\b/i.test(title))return "Conflict";
+ if(/\b(?:anthrax|cholera|ebola|measles|dengue|mpox|bird flu|avian flu|food poisoning|disease outbreak|public health emergency|pandemic|infectious disease|contaminated (?:food|meat|water))\b/i.test(title)&&
+   !/\b(?:attack|deliberate|bioterrorism|hoax|threats?)\b/i.test(title))return "Public Health";
+ if(/\b(?:mine|factory|refinery|industrial|plant|miners?|gas leak|chemical leak|pipeline)\b/i.test(title)&&
+   /\b(?:blasts?|explosions?|collaps\w*|accident|leaks?|trapped|fires?|rupture|spills?)\b/i.test(title)&&
+   !/\b(?:land ?mine|bombing|attack|sabotage|arson|earthquake|missile|grenade|naval mine)\b/i.test(title)&&
+   !/\b(?:anti.personnel|anti.tank|roadside|floating|unexploded) mine\b/i.test(title))return "Industrial Accidents";
+ if(/\b(?:evictions?|demonstrators?|protesters?|rioters?)\b/i.test(title)&&/\b(?:clashes|riots?|unrest|protests?|protesters?)\b/i.test(title))return "Civil unrest";
+ if(/\b(?:hostage (?:situation|standoff|crisis)|police shooting)\b/i.test(title)&&!/\b(?:war|ceasefire|troops|militants?)\b/i.test(title))return "Violence";
+ return null;
+}
+if(typeof module!=="undefined")module.exports={colors,contextualTopic};
